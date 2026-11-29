@@ -8,32 +8,124 @@
     <div class="lg:col-span-2 space-y-8">
         <!-- Verification Panel (Mode 1: Pending) -->
         @if(strtolower($campaign->status) === 'pending')
-        <div class="bg-blue-600 rounded-[2.5rem] p-10 text-white shadow-xl shadow-blue-500/20 mb-8 relative overflow-hidden">
+        <div class="bg-blue-600 rounded-[2.5rem] p-8 sm:p-10 text-white shadow-xl shadow-blue-500/20 mb-8 relative overflow-hidden">
             <div class="relative z-10">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-2xl">
-                        <i class="fas fa-shield-check"></i>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-2xl">
+                            <i class="fas fa-shield-check"></i>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 text-white mb-1 border border-white/30">
+                                <i class="fas fa-clipboard-check"></i> Syarat Verifikasi Wajib
+                            </span>
+                            <h3 class="text-2xl font-black tracking-tight">Verifikasi Kelayakan Kampanye</h3>
+                        </div>
                     </div>
-                    <h3 class="text-2xl font-black tracking-tight">Verifikasi Kelayakan Kampanye</h3>
+                    <span id="dashboard-checklist-counter" class="px-4 py-2 rounded-xl text-xs font-black bg-white/20 text-white border border-white/30 self-start sm:self-auto">
+                        0/5 Dicentang
+                    </span>
                 </div>
-                <p class="text-blue-100 mb-8 leading-relaxed font-medium">Kampanye ini baru saja dibuat dan memerlukan persetujuan Anda sebelum bisa tampil di halaman publik dan menerima donasi.</p>
+                <p class="text-blue-100 mb-6 leading-relaxed font-medium">Kampanye ini baru saja dibuat dan memerlukan persetujuan Anda sebelum bisa tampil di halaman publik dan menerima donasi. Centang seluruh 5 poin checklist di bawah ini untuk mengaktifkan tombol ACC.</p>
                 
-                <form action="{{ route('validator.verify', $token) }}" method="POST">
+                <form action="{{ route('validator.verify', $token) }}" method="POST" class="space-y-3">
                     @csrf
-                    <div class="flex items-start gap-4 mb-8">
-                        <input type="checkbox" required class="mt-1 w-6 h-6 rounded-lg border-white/20 bg-white/10 text-white focus:ring-0">
-                        <p class="text-xs text-blue-100 font-bold leading-relaxed italic">
-                            "Saya menyatakan telah meninjau kampanye ini dan bertanggung jawab atas kevalidan data untuk dipublikasikan."
-                        </p>
+                    
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer select-none transition-all">
+                        <input type="checkbox" name="check_identity" value="1" required onchange="updateDashboardChecklistProgress()"
+                               class="dash-checklist-item mt-1 w-5 h-5 rounded-md border-white/30 bg-white/20 text-blue-600 focus:ring-0 cursor-pointer">
+                        <div class="text-xs">
+                            <strong class="block text-white font-bold">1. Verifikasi Identitas & Penanggung Jawab</strong>
+                            <span class="text-blue-100">Identitas pengelola ({{ $campaign->yayasan ?: 'Pembuat Kampanye' }}) & kontak HP/WhatsApp ({{ $campaign->whatsapp ?: '-' }}) valid dan dapat dihubungi.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer select-none transition-all">
+                        <input type="checkbox" name="check_location" value="1" required onchange="updateDashboardChecklistProgress()"
+                               class="dash-checklist-item mt-1 w-5 h-5 rounded-md border-white/30 bg-white/20 text-blue-600 focus:ring-0 cursor-pointer">
+                        <div class="text-xs">
+                            <strong class="block text-white font-bold">2. Tinjauan Lokasi & Lapangan Riil</strong>
+                            <span class="text-blue-100">Lokasi penyaluran di {{ $campaign->lokasi ?: 'wilayah program' }} telah ditinjau dan kondisi kebutuhan penerima sesuai fakta.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer select-none transition-all">
+                        <input type="checkbox" name="check_target" value="1" required onchange="updateDashboardChecklistProgress()"
+                               class="dash-checklist-item mt-1 w-5 h-5 rounded-md border-white/30 bg-white/20 text-blue-600 focus:ring-0 cursor-pointer">
+                        <div class="text-xs">
+                            <strong class="block text-white font-bold">3. Kewajaran Target Donasi & Anggaran</strong>
+                            <span class="text-blue-100">Target donasi Rp {{ number_format($campaign->target_amount, 0, ',', '.') }} dinilai wajar dan peruntukannya jelas.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer select-none transition-all">
+                        <input type="checkbox" name="check_document" value="1" required onchange="updateDashboardChecklistProgress()"
+                               class="dash-checklist-item mt-1 w-5 h-5 rounded-md border-white/30 bg-white/20 text-blue-600 focus:ring-0 cursor-pointer">
+                        <div class="text-xs">
+                            <strong class="block text-white font-bold">4. Keaslian Foto & Narasi Cerita</strong>
+                            <span class="text-blue-100">Foto dan deskripsi program asli, tidak melanggar hak cipta, serta bebas dari rekayasa/penipuan.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer select-none transition-all">
+                        <input type="checkbox" name="check_declaration" value="1" required onchange="updateDashboardChecklistProgress()"
+                               class="dash-checklist-item mt-1 w-5 h-5 rounded-md border-white/30 bg-white/20 text-blue-600 focus:ring-0 cursor-pointer">
+                        <div class="text-xs">
+                            <strong class="block text-white font-bold">5. Pakta Integritas Validator</strong>
+                            <span class="text-blue-100 italic">"Saya bertanggung jawab penuh atas hasil validasi ini dan menyetujui kampanye ini resmi terbit di Home DonGiv."</span>
+                        </div>
+                    </label>
+
+                    <div class="pt-4">
+                        <button type="submit" id="dash-submit-verify-btn" disabled
+                                class="w-full py-4 bg-white/40 text-blue-900 cursor-not-allowed font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2">
+                            <i class="fas fa-lock" id="dash-submit-icon"></i>
+                            <span id="dash-submit-text">Centang Semua 5 Poin untuk Mengaktifkan ACC</span>
+                        </button>
                     </div>
-                    <button type="submit" class="w-full py-5 bg-white text-blue-600 hover:bg-blue-50 font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all transform hover:-translate-y-1">
-                        Setujui & Aktifkan Kampanye
-                    </button>
                 </form>
             </div>
             <!-- Decorative Icon -->
             <i class="fas fa-shield-halved absolute -bottom-10 -right-10 text-[12rem] text-white/5 rotate-12"></i>
         </div>
+
+        <script>
+            function updateDashboardChecklistProgress() {
+                const items = document.querySelectorAll('.dash-checklist-item');
+                let checkedCount = 0;
+                items.forEach(item => {
+                    if (item.checked) checkedCount++;
+                });
+
+                const counter = document.getElementById('dashboard-checklist-counter');
+                const submitBtn = document.getElementById('dash-submit-verify-btn');
+                const submitIcon = document.getElementById('dash-submit-icon');
+                const submitText = document.getElementById('dash-submit-text');
+
+                if (counter) {
+                    counter.innerText = checkedCount + '/5 Dicentang';
+                    if (checkedCount === 5) {
+                        counter.className = "px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-white border border-emerald-400";
+                    } else {
+                        counter.className = "px-4 py-2 rounded-xl text-xs font-black bg-white/20 text-white border border-white/30";
+                    }
+                }
+
+                if (submitBtn) {
+                    if (checkedCount === 5) {
+                        submitBtn.disabled = false;
+                        submitBtn.className = "w-full py-5 bg-white text-blue-600 hover:bg-blue-50 font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer flex items-center justify-center gap-2";
+                        submitIcon.className = "fas fa-check-circle";
+                        submitText.innerText = "Setujui & Terbitkan Kampanye ke Home (ACC)";
+                    } else {
+                        submitBtn.disabled = true;
+                        submitBtn.className = "w-full py-4 bg-white/40 text-blue-900 cursor-not-allowed font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2";
+                        submitIcon.className = "fas fa-lock";
+                        submitText.innerText = `Centang Semua 5 Poin untuk Mengaktifkan ACC (${checkedCount}/5)`;
+                    }
+                }
+            }
+        </script>
         @endif
 
         <!-- Campaign Card -->

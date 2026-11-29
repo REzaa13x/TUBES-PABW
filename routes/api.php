@@ -40,6 +40,10 @@ Route::prefix('v1')->middleware('cors')->group(function () {
     Route::prefix('validator/{token}')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'dashboard']);
         Route::post('/verify', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'verifyCampaign']);
+        Route::post('/donations/{order_id}/approve', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'approveDonation']);
+        Route::post('/donations/{order_id}/reject', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'rejectDonation']);
+        Route::post('/withdrawals/{withdrawal_id}/approve', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'approveWithdrawal']);
+        Route::post('/withdrawals/{withdrawal_id}/reject', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'rejectWithdrawal']);
         Route::post('/report', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'storeReport']);
         Route::get('/history', [\App\Http\Controllers\Api\ValidatorPortalController::class, 'history']);
     });

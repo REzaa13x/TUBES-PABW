@@ -14,11 +14,14 @@ class Withdrawal extends Model
         'campaign_id',
         'user_id',
         'amount',
+        'invoice_number',
+        'receipt_detail',
         'bank_name',
         'account_number',
         'account_holder_name',
         'status',      
         'proof_file',   
+        'validator_checklist',
         'admin_note',   
         'transferred_at', 
     ];
@@ -27,7 +30,18 @@ class Withdrawal extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'transferred_at' => 'datetime',
+        'validator_checklist' => 'array',
     ];
+
+    // Accessor URL bukti nota
+    public function getProofUrlAttribute()
+    {
+        if (!$this->proof_file) return null;
+        if (str_starts_with($this->proof_file, 'http://') || str_starts_with($this->proof_file, 'https://')) {
+            return $this->proof_file;
+        }
+        return asset('storage/' . $this->proof_file);
+    }
 
     // --- RELASI ---
 

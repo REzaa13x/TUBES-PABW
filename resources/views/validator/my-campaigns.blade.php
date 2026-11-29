@@ -77,7 +77,28 @@
                         @php
                             $reportsCount = $task->distributionReports ? $task->distributionReports->count() : 0;
                             $disbursed = $task->distributionReports ? $task->distributionReports->where('status', 'verified')->sum('amount') : 0;
+                            $pendingWCount = $task->withdrawals()->where('status', 'pending')->count();
+                            $pendingDCount = $task->donationTransactions()->where('status', 'PENDING_VERIFICATION')->count();
                         @endphp
+                        
+                        @if($pendingDCount > 0)
+                            <div class="flex items-center justify-between p-2.5 bg-emerald-50 rounded-xl text-[11px] font-bold border border-emerald-200">
+                                <span class="text-emerald-800 flex items-center gap-1.5">
+                                    <i class="fas fa-hand-holding-heart text-emerald-600 animate-pulse"></i> Donasi Masuk:
+                                </span>
+                                <span class="text-emerald-700 font-black">{{ $pendingDCount }} Butuh ACC</span>
+                            </div>
+                        @endif
+
+                        @if($pendingWCount > 0)
+                            <div class="flex items-center justify-between p-2.5 bg-amber-50 rounded-xl text-[11px] font-bold border border-amber-200">
+                                <span class="text-amber-800 flex items-center gap-1.5">
+                                    <i class="fas fa-hand-holding-usd text-amber-600 animate-pulse"></i> Permintaan Penarikan:
+                                </span>
+                                <span class="text-amber-700 font-black">{{ $pendingWCount }} Butuh ACC</span>
+                            </div>
+                        @endif
+
                         <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl text-[11px] font-bold border border-slate-100">
                             <span class="text-slate-500 flex items-center gap-1.5">
                                 <i class="fas fa-clipboard-check text-emerald-500"></i> Laporan Hasil:
@@ -87,8 +108,9 @@
 
                         <!-- Card Action -->
                         <div class="pt-4 border-t border-slate-50 mt-auto flex gap-2">
-                            <a href="{{ route('validator.campaign', $task->distribution_token) }}" class="flex-1 py-3.5 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-600 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all inline-flex items-center justify-center gap-2 border border-slate-100 hover:border-blue-100">
-                                <i class="fas fa-eye text-blue-600"></i> Detail & Hasil Laporan
+                            <a href="{{ route('validator.campaign', $task->distribution_token) }}" class="flex-1 py-3.5 {{ ($pendingWCount > 0 || $pendingDCount > 0) ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200' : 'bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-600 border-slate-100 hover:border-blue-100' }} rounded-xl text-[10px] font-black uppercase tracking-wider transition-all inline-flex items-center justify-center gap-2 border">
+                                <i class="fas {{ ($pendingWCount > 0 || $pendingDCount > 0) ? 'fa-check-circle text-blue-600' : 'fa-eye text-blue-600' }}"></i>
+                                {{ ($pendingWCount > 0 || $pendingDCount > 0) ? 'Tinjau & ACC Transaksi' : 'Detail & Hasil Laporan' }}
                             </a>
                         </div>
                     </div>

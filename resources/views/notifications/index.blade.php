@@ -244,9 +244,12 @@
                                 <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
                                     <i class="far fa-clock"></i> {{ $notification->created_at->diffForHumans() }}
                                 </span>
-                                @if($notification->data['url'] && $notification->data['url'] !== '#')
+                                @php
+                                    $linkUrl = $notification->data['url'] ?? $notification->data['action_url'] ?? null;
+                                @endphp
+                                @if($linkUrl && $linkUrl !== '#')
                                     <span class="text-xs text-slate-300">|</span>
-                                    <a href="{{ $notification->data['url'] }}" class="text-xs font-bold text-primary hover:text-blue-700 transition-colors flex items-center gap-1">
+                                    <a href="{{ $linkUrl }}" class="text-xs font-bold text-primary hover:text-blue-700 transition-colors flex items-center gap-1">
                                         Lihat Detail <i class="fas fa-chevron-right text-[9px]"></i>
                                     </a>
                                 @endif

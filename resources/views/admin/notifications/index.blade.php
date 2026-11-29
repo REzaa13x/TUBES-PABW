@@ -117,6 +117,7 @@
                     'unread'   => ['label' => 'Belum Dibaca', 'count' => $stats['total_unread'] ?? 0],
                     'kampanye' => ['label' => 'Kampanye', 'count' => $stats['kampanye'] ?? 0],
                     'donasi'   => ['label' => 'Donasi', 'count' => $stats['donasi'] ?? 0],
+                    'keuangan' => ['label' => 'Keuangan', 'count' => $stats['keuangan'] ?? 0],
                     'relawan'  => ['label' => 'Relawan', 'count' => $stats['relawan'] ?? 0],
                     'sistem'   => ['label' => 'Sistem', 'count' => $stats['sistem'] ?? 0],
                 ];
@@ -165,6 +166,11 @@
                     $iconBoxColor = 'bg-emerald-50 text-emerald-600 border-emerald-100';
                     $badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200/60';
                     $catLabel = 'Donasi';
+                } elseif ($cat === 'keuangan') {
+                    $iconClass = 'fas fa-wallet';
+                    $iconBoxColor = 'bg-teal-50 text-teal-600 border-teal-100';
+                    $badgeColor = 'bg-teal-50 text-teal-700 border-teal-200/60';
+                    $catLabel = 'Keuangan';
                 } elseif ($cat === 'kampanye') {
                     $iconClass = 'fas fa-bullhorn';
                     $iconBoxColor = 'bg-blue-50 text-blue-600 border-blue-100';
@@ -341,6 +347,7 @@
                             <option value="sistem">Sistem</option>
                             <option value="kampanye">Kampanye</option>
                             <option value="donasi">Donasi</option>
+                            <option value="keuangan">Keuangan</option>
                             <option value="relawan">Relawan</option>
                         </select>
                     </div>

@@ -65,6 +65,7 @@ class AdminNotificationController extends Controller
             'all' => AdminNotification::count(),
             'kampanye' => AdminNotification::where('category', 'kampanye')->count(),
             'donasi' => AdminNotification::where('category', 'donasi')->count(),
+            'keuangan' => AdminNotification::where('category', 'keuangan')->count(),
             'relawan' => AdminNotification::where('category', 'relawan')->count(),
             'laporan' => AdminNotification::where('category', 'laporan')->count(),
             'smart_matching' => AdminNotification::where('category', 'smart_matching')->count(),
@@ -112,6 +113,7 @@ class AdminNotificationController extends Controller
 
         $icon = match($category) {
             'donasi' => '💰',
+            'keuangan' => '💵',
             'kampanye' => '📢',
             'relawan' => '🤝',
             'laporan' => '🚩',

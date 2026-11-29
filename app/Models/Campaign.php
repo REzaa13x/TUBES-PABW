@@ -41,6 +41,11 @@ class Campaign extends Model
         'latitude',
         'longitude',
         'recipient_description',
+        'final_report_status',
+        'final_report_sent_at',
+        'final_report_note',
+        'final_report_validator_note',
+        'final_report_verified_at',
     ];
 
     protected $casts = [
@@ -48,6 +53,8 @@ class Campaign extends Model
         'current_amount' => 'decimal:2',
         'end_date' => 'date',
         'verified_at' => 'datetime',
+        'final_report_sent_at' => 'datetime',
+        'final_report_verified_at' => 'datetime',
         'status' => 'string',
         'kategori' => 'string',
         'latitude' => 'double',

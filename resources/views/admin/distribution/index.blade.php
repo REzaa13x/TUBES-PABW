@@ -204,16 +204,13 @@
                                     <span>Periksa</span>
                                 </a>
 
-                                {{-- Tombol Cek di Portal Validator --}}
-                                @if($report->campaign->distribution_token)
-                                    <a href="{{ route('validator.campaign', $report->campaign->distribution_token) }}" 
-                                       target="_blank"
-                                       title="Lihat bagaimana hasil laporan ini tampil di portal validator"
-                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/60 rounded-lg text-xs font-bold transition-all">
-                                        <i class="fas fa-shield-alt text-[10px]"></i>
-                                        <span>Validator</span>
-                                    </a>
-                                @endif
+                                {{-- Tombol Buku Kas & Rekapan Akhir --}}
+                                <a href="{{ route('admin.withdrawals.history', $report->campaign_id) }}" 
+                                   title="Buka Buku Kas & Rekapan Akhir Kampanye"
+                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/60 rounded-lg text-xs font-bold transition-all">
+                                    <i class="fas fa-book text-[10px]"></i>
+                                    <span>Buku Kas</span>
+                                </a>
 
                                 {{-- Tombol Hapus --}}
                                 <form action="{{ route('admin.distribution.destroy', $report->id) }}" method="POST" class="inline"

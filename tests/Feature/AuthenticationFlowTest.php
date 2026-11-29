@@ -45,6 +45,36 @@ class AuthenticationFlowTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'password123'])->assertRedirect('/admin/dashboard');
     }
 
+    public function test_admin_password_can_be_reset_then_used_to_login(): void
+    {
+        $user = $this->account('admin');
+        $this->artisan('app:reset-admin-password', ['email' => $user->email])
+            ->expectsQuestion('Password baru (minimal 8 karakter)', 'new-password123')
+            ->expectsQuestion('Ulangi password baru', 'new-password123')
+            ->assertSuccessful();
+        $this->assertFalse(\Illuminate\Support\Facades\Hash::check('password123', $user->fresh()->password));
+        $this->post('/login', ['email' => $user->email, 'password' => 'new-password123'])
+            ->assertRedirect('/admin/dashboard');
+        $this->assertAuthenticatedAs($user, 'web');
+    }
+
+    public function test_admin_reset_does_not_promote_regular_users(): void
+    {
+        $user = $this->account();
+        $this->artisan('app:reset-admin-password', ['email' => $user->email])->assertFailed();
+        $this->assertSame('user', $user->fresh()->role);
+    }
+
+    public function test_admin_reset_rejects_mismatched_passwords(): void
+    {
+        $user = $this->account('admin');
+        $this->artisan('app:reset-admin-password', ['email' => $user->email])
+            ->expectsQuestion('Password baru (minimal 8 karakter)', 'new-password123')
+            ->expectsQuestion('Ulangi password baru', 'different-password')
+            ->assertFailed();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password123', $user->fresh()->password));
+    }
+
     public function test_web_registration_is_available(): void
     {
         $this->post('/register', ['name' => 'Baru', 'email' => 'new@example.test', 'password' => 'password123', 'password_confirmation' => 'password123'])->assertRedirect('/');

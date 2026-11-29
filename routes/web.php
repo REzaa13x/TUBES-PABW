@@ -24,10 +24,15 @@ Route::prefix('validator/{token}')->name('validator.')->group(function () {
     Route::get('/dashboard', [ValidatorDistributionController::class, 'dashboard'])->name('dashboard');
     Route::post('/verify', [ValidatorDistributionController::class, 'verifyCampaign'])->name('verify');
     Route::get('/campaign', [ValidatorDistributionController::class, 'campaign'])->name('campaign');
+    Route::post('/donations/{order_id}/approve', [ValidatorDistributionController::class, 'approveDonation'])->name('donations.approve');
+    Route::post('/donations/{order_id}/reject', [ValidatorDistributionController::class, 'rejectDonation'])->name('donations.reject');
+    Route::post('/withdrawals/{withdrawal_id}/approve', [ValidatorDistributionController::class, 'approveWithdrawal'])->name('withdrawals.approve');
+    Route::post('/withdrawals/{withdrawal_id}/reject', [ValidatorDistributionController::class, 'rejectWithdrawal'])->name('withdrawals.reject');
     Route::get('/upload', [ValidatorDistributionController::class, 'upload'])->name('upload');
     Route::post('/upload', [ValidatorDistributionController::class, 'store'])->name('store');
     Route::get('/history', [ValidatorDistributionController::class, 'history'])->name('history');
     Route::get('/status', [ValidatorDistributionController::class, 'status'])->name('status');
+    Route::post('/approve-final-report', [ValidatorDistributionController::class, 'approveFinalReport'])->name('approveFinalReport');
 });
 
 // --- 2. CONTROLLERS ADMIN ---
@@ -151,6 +156,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/withdrawals', [App\Http\Controllers\Admin\WithdrawalController::class, 'store'])->name('withdrawals.store');
         // Route History
         Route::get('/withdrawals/{id}/history', [App\Http\Controllers\Admin\WithdrawalController::class, 'history'])->name('withdrawals.history');
+        Route::post('/withdrawals/{id}/send-final-report', [App\Http\Controllers\Admin\WithdrawalController::class, 'sendFinalReport'])->name('withdrawals.sendFinalReport');
+        Route::delete('/withdrawals/{id}', [App\Http\Controllers\Admin\WithdrawalController::class, 'destroy'])->name('withdrawals.destroy');
         
         // Dashboard & Settings
         Route::get('dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');

@@ -125,16 +125,16 @@ class NotificationController extends Controller
         $message = strtolower($data['message'] ?? '');
         $icon = strtolower($data['icon'] ?? '');
 
-        if (str_contains($title, 'donasi') || str_contains($message, 'donasi') || str_contains($icon, 'coin') || str_contains($icon, 'dollar') || str_contains($icon, 'money') || str_contains($icon, 'gift') || str_contains($title, 'dana')) {
+        if (str_contains($title, 'relawan') || str_contains($message, 'relawan') || str_contains($icon, 'handshake') || str_contains($icon, 'user') || str_contains($title, 'lamaran')) {
+            return 'relawan';
+        }
+
+        if (str_contains($title, 'donasi') || str_contains($message, 'donasi') || str_contains($icon, 'coin') || str_contains($icon, 'dollar') || str_contains($icon, 'money') || str_contains($icon, 'gift') || str_contains($title, 'dana') || str_contains($title, 'transfer') || str_contains($message, 'transfer')) {
             return 'donasi';
         }
 
         if (str_contains($title, 'kampanye') || str_contains($message, 'kampanye') || str_contains($icon, 'bullhorn') || str_contains($icon, 'megaphone') || str_contains($title, 'campaign')) {
             return 'kampanye';
-        }
-
-        if (str_contains($title, 'relawan') || str_contains($message, 'relawan') || str_contains($icon, 'handshake') || str_contains($icon, 'user') || str_contains($title, 'lamaran')) {
-            return 'relawan';
         }
 
         return 'sistem';
@@ -147,8 +147,8 @@ class NotificationController extends Controller
     {
         $title = strtolower($notification->data['title'] ?? '');
         
-        // High priority: donasi berhasil, kampanye disetujui, kampanye selesai, lamaran diterima/disetujui
-        if (str_contains($title, 'berhasil') || str_contains($title, 'disetujui') || str_contains($title, 'diterima') || str_contains($title, 'selesai') || str_contains($title, 'mencapai target')) {
+        // High priority: donasi berhasil, kampanye disetujui, kampanye selesai, lamaran diterima/disetujui, bukti transfer
+        if (str_contains($title, 'berhasil') || str_contains($title, 'disetujui') || str_contains($title, 'diterima') || str_contains($title, 'selesai') || str_contains($title, 'mencapai target') || str_contains($title, 'bukti transfer')) {
             return true;
         }
 

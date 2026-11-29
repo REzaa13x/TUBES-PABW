@@ -168,6 +168,7 @@ class AdminNotification extends Model
         $styles = [
             'kampanye' => ['label' => 'Kampanye', 'color' => 'blue', 'bg' => 'bg-blue-100', 'text' => 'text-blue-700'],
             'donasi' => ['label' => 'Donasi', 'color' => 'green', 'bg' => 'bg-green-100', 'text' => 'text-green-700'],
+            'keuangan' => ['label' => 'Keuangan', 'color' => 'emerald', 'bg' => 'bg-emerald-100', 'text' => 'text-emerald-700'],
             'relawan' => ['label' => 'Relawan', 'color' => 'purple', 'bg' => 'bg-purple-100', 'text' => 'text-purple-700'],
             'laporan' => ['label' => 'Laporan', 'color' => 'red', 'bg' => 'bg-red-100', 'text' => 'text-red-700'],
             'smart_matching' => ['label' => 'Smart Matching', 'color' => 'yellow', 'bg' => 'bg-yellow-100', 'text' => 'text-yellow-700'],
@@ -205,8 +206,48 @@ class AdminNotification extends Model
     public function getResolvedActionUrlAttribute()
     {
         $url = $this->action_url;
+
+        // If category is relawan or type is volunteer-related, point to verifikasi-relawan
+        if ($this->category === 'relawan' || in_array($this->type, ['volunteer_registered', 'volunteer_approved', 'volunteer_rejected'])) {
+            if ($this->related_volunteer_id && \App\Models\VolunteerApplication::where('id', $this->related_volunteer_id)->exists()) {
+                return route('admin.verifikasi-relawan.show', $this->related_volunteer_id);
+            }
+            if ($this->related_campaign_id && $this->related_user_id) {
+                $app = \App\Models\VolunteerApplication::where('volunteer_campaign_id', $this->related_campaign_id)
+                    ->where('user_id', $this->related_user_id)
+                    ->first();
+                if ($app) {
+                    return route('admin.verifikasi-relawan.show', $app->id);
+                }
+            }
+        }
+
         if (!$url) {
+            if ($this->related_volunteer_id && \App\Models\VolunteerApplication::where('id', $this->related_volunteer_id)->exists()) {
+                return route('admin.verifikasi-relawan.show', $this->related_volunteer_id);
+            }
+            if ($this->related_campaign_id) {
+                if ($this->category === 'relawan') {
+                    return route('admin.relawan.show', $this->related_campaign_id);
+                }
+                return route('admin.campaigns.show', $this->related_campaign_id);
+            }
+            if ($this->related_donation_id) {
+                return route('admin.donations.show', $this->related_donation_id);
+            }
             return null;
+        }
+
+        // Normalize URL if host/port mismatch (e.g. stored with localhost:80 or 127.0.0.1)
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            $parsed = parse_url($url);
+            $path = $parsed['path'] ?? '';
+            $query = isset($parsed['query']) ? '?' . $parsed['query'] : '';
+            if ($path) {
+                if (str_starts_with($path, '/admin') || str_starts_with($path, '/donasi') || str_starts_with($path, '/volunteer') || str_starts_with($path, '/campaigns')) {
+                    $url = url($path . $query);
+                }
+            }
         }
 
         // Check if URL is for /admin/campaigns/{id}
@@ -225,26 +266,6 @@ class AdminNotification extends Model
             // Fallback: check if the campaign does not exist in donation campaigns but exists in volunteer campaigns
             if (!\App\Models\Campaign::where('id', $campaignId)->exists() && \App\Models\VolunteerCampaign::where('id', $campaignId)->exists()) {
                 return route('admin.relawan.show', $campaignId);
-            }
-        }
-
-        // Check if category is 'relawan' or type is 'volunteer_registered' and points to a volunteer or user
-        if ($this->category === 'relawan' || $this->type === 'volunteer_registered') {
-            if ($this->related_volunteer_id) {
-                // If it's a volunteer application ID, check if we can go to verifikasi-relawan
-                if (\App\Models\VolunteerApplication::where('id', $this->related_volunteer_id)->exists()) {
-                    return route('admin.verifikasi-relawan.show', $this->related_volunteer_id);
-                }
-            }
-            
-            // Try to find volunteer application if user and campaign ids are available
-            if ($this->related_campaign_id && $this->related_user_id) {
-                $app = \App\Models\VolunteerApplication::where('volunteer_campaign_id', $this->related_campaign_id)
-                    ->where('user_id', $this->related_user_id)
-                    ->first();
-                if ($app) {
-                    return route('admin.verifikasi-relawan.show', $app->id);
-                }
             }
         }
 

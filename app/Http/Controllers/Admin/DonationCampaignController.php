@@ -61,10 +61,10 @@ class DonationCampaignController extends Controller
             // Set user_id to currently authenticated admin
             $validated['user_id'] = auth()->id();
 
-            // Generate verification token if status is Pending (case-insensitive)
-            if (strtolower($validated['status']) === 'pending') {
-                $validated['verification_token'] = Str::uuid()->toString();
-            }
+            // Selalu generate token untuk portal validator
+            $token = Str::uuid()->toString();
+            $validated['distribution_token'] = $token;
+            $validated['verification_token'] = $token;
 
             // --- PERBAIKAN: CEK DUPLIKASI (IDEMPOTENCY) ---
             $existing = Campaign::where('user_id', auth()->id())

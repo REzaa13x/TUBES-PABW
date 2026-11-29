@@ -6,7 +6,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Config;
 use App\Models\VolunteerCampaign;
+use App\Models\Campaign;
 use App\Observers\VolunteerCampaignObserver;
+use App\Observers\CampaignObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -40,7 +42,8 @@ class AppServiceProvider extends ServiceProvider
         return $user->role === 'donatur';
     });
 
-    // Register Volunteer Campaign Observer untuk Smart Recommendation
+    // Register Observers
     VolunteerCampaign::observe(VolunteerCampaignObserver::class);
+    Campaign::observe(CampaignObserver::class);
 }
 }

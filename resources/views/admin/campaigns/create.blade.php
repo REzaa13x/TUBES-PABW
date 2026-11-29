@@ -59,8 +59,8 @@
                 <label class="block text-sm">
                     <span class="text-gray-700">Status</span>
                     <select name="status" class="block w-full mt-1 text-sm border-gray-300 rounded-md focus:border-purple-400 focus:outline-none focus:shadow-outline-purple form-select">
-                        <option value="verified">Verified</option>
-                        <option value="pending">Pending</option>
+                        <option value="pending" selected>Pending (Menunggu ACC Validator)</option>
+                        <option value="verified">Verified (Langsung Terbit)</option>
                         <option value="rejected">Rejected</option>
                     </select>
                 </label>

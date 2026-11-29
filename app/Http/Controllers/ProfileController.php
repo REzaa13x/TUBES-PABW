@@ -318,7 +318,14 @@ class ProfileController extends Controller
         $recController = new \App\Http\Controllers\Api\VolunteerRecommendationController();
         $recController->autoDiscoverCategories($user);
 
-        return back()->with('success', 'Preferensi minat relawan berhasil disimpan!');
+        // Notifikasi rekomendasi awal untuk kampanye aktif sesuai minat baru
+        try {
+            \App\Services\CampaignNotificationService::notifyUserForPreferences($user, $newCategories);
+        } catch (\Exception $e) {
+            \Log::warning('Initial preference notification failed: ' . $e->getMessage());
+        }
+
+        return back()->with('success', 'Preferensi minat berhasil disimpan! Notifikasi rekomendasi kampanye sesuai minat Anda telah diaktifkan.');
     }
 
     public function showTransactionHistory()
@@ -380,6 +387,49 @@ class ProfileController extends Controller
                 'proof_of_transfer_path' => $path,
                 'status' => 'PENDING_VERIFICATION'  // Update status to pending verification
             ]);
+
+            // Notifikasi otomatis: Bukti Transfer Diunggah (Admin & Donatur)
+            try {
+                $campaign = $transaction->campaign_id ? \App\Models\Campaign::find($transaction->campaign_id) : null;
+                $campaignTitle = $campaign ? $campaign->title : 'DonGiv';
+
+                // Admin Notification
+                \App\Models\AdminNotification::create([
+                    'title'               => '📎 Bukti Transfer Diunggah',
+                    'message'             => ($user->name ?? 'Pengguna') .
+                        ' telah mengunggah bukti transfer untuk donasi Rp ' .
+                        number_format($transaction->amount, 0, ',', '.') .
+                        ' pada kampanye "' . $campaignTitle . '". Harap verifikasi segera.',
+                    'category'            => 'donasi',
+                    'priority'            => 'high',
+                    'icon'                => '📎',
+                    'type'                => 'donation_proof_uploaded',
+                    'action_label'        => 'Verifikasi Sekarang',
+                    'action_url'          => route('admin.donations.show', $order_id),
+                    'related_campaign_id' => $transaction->campaign_id,
+                    'related_user_id'     => $user->id,
+                    'metadata'            => [
+                        'order_id'       => $order_id,
+                        'amount'         => $transaction->amount,
+                        'donor_name'     => $user->name,
+                        'campaign_title' => $campaignTitle,
+                        'proof_path'     => $path,
+                    ],
+                ]);
+
+                // Notifikasi ke User (Donatur)
+                $user->notify(new \App\Notifications\CustomNotification(
+                    'Bukti Transfer Diterima 📎',
+                    'Bukti transfer donasi Anda sebesar Rp ' . number_format($transaction->amount, 0, ',', '.') .
+                        ' untuk kampanye "' . $campaignTitle . '" berhasil diunggah. Tim kami sedang memverifikasi pembayaran Anda.',
+                    'fas fa-file-invoice-dollar',
+                    'text-amber-500',
+                    route('profiles.index'),
+                    'donasi'
+                ));
+            } catch (\Exception $notifEx) {
+                \Log::warning('Notification on profile upload proof failed: ' . $notifEx->getMessage());
+            }
 
             return redirect()->back()->with('success', 'Bukti transfer berhasil diupload. Status donasi Anda saat ini: PENDING_VERIFICATION');
         }

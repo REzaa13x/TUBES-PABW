@@ -110,6 +110,31 @@ class DistributionController extends Controller
             'is_read' => false,
         ]);
 
+        // Notifikasi otomatis langsung ke Donatur kampanye ini bahwa dana mulai disalurkan
+        try {
+            $donorUserIds = \App\Models\DonationTransaction::where('campaign_id', $campaign->id)
+                ->where('status', 'VERIFIED')
+                ->whereNotNull('user_id')
+                ->pluck('user_id')
+                ->unique();
+
+            foreach ($donorUserIds as $donorId) {
+                $donor = \App\Models\User::find($donorId);
+                if ($donor) {
+                    $donor->notify(new \App\Notifications\CustomNotification(
+                        'Dana Donasi Telah Disalurkan 🎁',
+                        'Kabar gembira! Donasi Anda untuk kampanye "' . $campaign->title . '" telah disalurkan sebesar Rp ' . number_format($request->amount, 0, ',', '.') . ' kepada penerima manfaat (' . $request->recipient . '). Terima kasih atas kepedulian Anda!',
+                        'fas fa-gift',
+                        'text-emerald-500',
+                        route('donation.details', $campaign->id),
+                        'donasi'
+                    ));
+                }
+            }
+        } catch (\Exception $donorNotifEx) {
+            \Log::warning('Donor notification on distribution create failed: ' . $donorNotifEx->getMessage());
+        }
+
         return redirect()->route('admin.distribution.index')
                          ->with('success', 'Laporan penyaluran kampanye berhasil dibuat! Validator kini dapat melihat hasil laporannya secara langsung.');
     }
@@ -151,6 +176,32 @@ class DistributionController extends Controller
             'status' => $request->status,
             'admin_note' => $request->admin_note,
         ]);
+
+        if ($request->status === 'verified') {
+            try {
+                $donorUserIds = \App\Models\DonationTransaction::where('campaign_id', $campaign->id)
+                    ->where('status', 'VERIFIED')
+                    ->whereNotNull('user_id')
+                    ->pluck('user_id')
+                    ->unique();
+
+                foreach ($donorUserIds as $donorId) {
+                    $donor = \App\Models\User::find($donorId);
+                    if ($donor) {
+                        $donor->notify(new \App\Notifications\CustomNotification(
+                            'Penyaluran Dana Terverifikasi 🎁',
+                            'Laporan penyaluran donasi sebesar Rp ' . number_format($report->amount, 0, ',', '.') . ' untuk kampanye "' . $campaign->title . '" telah diverifikasi resmi oleh admin/validator.',
+                            'fas fa-check-circle',
+                            'text-emerald-500',
+                            route('donation.details', $campaign->id),
+                            'donasi'
+                        ));
+                    }
+                }
+            } catch (\Exception $ex) {
+                \Log::warning('Donor notification on report verified failed: ' . $ex->getMessage());
+            }
+        }
 
         return redirect()->route('admin.distribution.index')->with('success', 'Status laporan penyaluran berhasil diperbarui.');
     }

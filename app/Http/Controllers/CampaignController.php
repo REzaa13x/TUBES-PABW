@@ -98,9 +98,15 @@ class CampaignController extends Controller
         $today = \Carbon\Carbon::today();
         $sisaHari = max(0, $today->diffInDays($endDate, false));
 
-        // Get withdrawal information (fund distribution)
-        $withdrawals = $campaign->withdrawals()->with('user')->get();
-        $totalDistributed = $campaign->withdrawals()->sum('amount');
+        // Get withdrawal information (fund distribution) - Hanya yang sudah disetujui (ACC)
+        $withdrawals = $campaign->withdrawals()
+            ->whereIn('status', ['approved', 'completed'])
+            ->with('user')
+            ->latest()
+            ->get();
+        $totalDistributed = $campaign->withdrawals()
+            ->whereIn('status', ['approved', 'completed'])
+            ->sum('amount');
         $totalDonated = $campaign->current_amount ?? 0;
         $remainingFunds = max(0, $totalDonated - $totalDistributed);
 
@@ -200,6 +206,8 @@ class CampaignController extends Controller
                 return redirect()->route('profiles.campaign.history')->with('success', 'Kampanye sudah berhasil dibuat!');
             }
 
+            $token = \Illuminate\Support\Str::uuid()->toString();
+
             $campaign = Campaign::create([
                 'title' => $request->judul,
                 'description' => $request->deskripsi,
@@ -209,6 +217,8 @@ class CampaignController extends Controller
                 'kategori' => $request->kategori,
                 'user_id' => auth()->id(),
                 'status' => 'pending', 
+                'distribution_token' => $token,
+                'verification_token' => $token,
                 'yayasan' => $request->penerima, 
                 'penyaluran' => $request->penyaluran,
                 'lokasi' => $request->lokasi,

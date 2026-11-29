@@ -81,6 +81,48 @@ class VolunteerVerificationController extends Controller
             } catch (\Exception $certEx) {
                 \Log::error('Auto-generate certificate failed: ' . $certEx->getMessage());
             }
+            // Admin notification: Relawan Diterima
+            try {
+                AdminNotification::create([
+                    'title'               => '🤝 Relawan Diterima: ' . ($application->user->name ?? 'Relawan'),
+                    'message'             => ($application->user->name ?? 'Relawan') . ' resmi diterima sebagai relawan untuk kampanye "' . ($campaign->judul ?? 'Relawan') . '" pada posisi ' . ($application->posisi_dilamar ?? 'Relawan') . '.',
+                    'category'            => 'relawan',
+                    'priority'            => 'medium',
+                    'icon'                => '🤝',
+                    'type'                => 'volunteer_approved',
+                    'action_label'        => 'Lihat Lamaran',
+                    'action_url'          => route('admin.verifikasi-relawan.show', $application->id),
+                    'related_volunteer_id' => $application->id,
+                    'related_campaign_id'  => $campaign->id,
+                    'related_user_id'      => $application->user_id,
+                    'metadata'             => [
+                        'volunteer_name' => $application->user->name ?? '-',
+                        'campaign_name'  => $campaign->judul,
+                        'posisi_dilamar' => $application->posisi_dilamar,
+                        'status'         => 'approved',
+                    ],
+                ]);
+            } catch (\Exception $notifApproveEx) {
+                \Log::warning('Admin notification volunteer_approved failed: ' . $notifApproveEx->getMessage());
+            }
+        } elseif ($request->status == 'rejected') {
+            try {
+                AdminNotification::create([
+                    'title'               => '❌ Lamaran Relawan Ditolak: ' . ($application->user->name ?? 'Relawan'),
+                    'message'             => 'Lamaran relawan oleh ' . ($application->user->name ?? 'Relawan') . ' untuk kampanye "' . ($campaign->judul ?? 'Relawan') . '" telah ditolak.',
+                    'category'            => 'relawan',
+                    'priority'            => 'low',
+                    'icon'                => '❌',
+                    'type'                => 'volunteer_rejected',
+                    'action_label'        => 'Lihat Lamaran',
+                    'action_url'          => route('admin.verifikasi-relawan.show', $application->id),
+                    'related_volunteer_id' => $application->id,
+                    'related_campaign_id'  => $campaign->id,
+                    'related_user_id'      => $application->user_id,
+                ]);
+            } catch (\Exception $notifRejectEx) {
+                \Log::warning('Admin notification volunteer_rejected failed: ' . $notifRejectEx->getMessage());
+            }
         }
 
         // 5. Kirim Notifikasi status ke relawan

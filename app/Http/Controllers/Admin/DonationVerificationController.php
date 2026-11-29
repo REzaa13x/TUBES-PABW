@@ -115,9 +115,25 @@ class DonationVerificationController extends Controller
             }
         }
 
-        // Award coins if transaction is marked as VERIFIED (Paid) and was previously not verified
+        // Award coins and notify user if transaction is marked as VERIFIED (Paid) and was previously not verified
         if ($request->status === 'VERIFIED' && $oldStatus !== 'VERIFIED' && $transaction->user) {
             $transaction->user->addCoins(1, 'donation_completed');
+
+            try {
+                $campaign = \App\Models\Campaign::find($transaction->campaign_id);
+                $campaignTitle = $campaign ? $campaign->title : 'DonGiv';
+
+                $transaction->user->notify(new \App\Notifications\CustomNotification(
+                    'Donasi Berhasil Diverifikasi! 💰',
+                    'Terima kasih banyak! Donasi Anda sebesar Rp ' . number_format($transaction->amount, 0, ',', '.') . ' untuk kampanye "' . $campaignTitle . '" telah berhasil diverifikasi. Poin kebaikan telah ditambahkan ke profil Anda.',
+                    'fas fa-coins',
+                    'text-emerald-500',
+                    route('profiles.index'),
+                    'donasi'
+                ));
+            } catch (\Exception $userNotifEx) {
+                \Log::warning('User notification on donation verified failed: ' . $userNotifEx->getMessage());
+            }
         }
 
         // Determine success message based on status

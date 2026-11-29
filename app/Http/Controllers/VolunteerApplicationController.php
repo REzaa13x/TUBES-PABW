@@ -69,7 +69,7 @@ class VolunteerApplicationController extends Controller
                 $user = Auth::user();
                 AdminNotification::create([
                     'title'               => '🤝 Pendaftar Relawan Baru',
-                    'message'             => $user->name . ' mendaftar sebagai relawan untuk kampanye "' . $campaign->name . '" pada posisi ' . $request->posisi_dilamar . '.',
+                    'message'             => $user->name . ' mendaftar sebagai relawan untuk kampanye "' . ($campaign->judul ?? $campaign->name) . '" pada posisi ' . $request->posisi_dilamar . '.',
                     'category'            => 'relawan',
                     'priority'            => 'medium',
                     'icon'                => '🤝',
@@ -81,12 +81,22 @@ class VolunteerApplicationController extends Controller
                     'related_user_id'      => $user->id,
                     'metadata'             => [
                         'applicant_name'  => $user->name,
-                        'campaign_name'   => $campaign->name,
+                        'campaign_name'   => $campaign->judul ?? $campaign->name,
                         'posisi_dilamar'  => $request->posisi_dilamar,
                     ],
                 ]);
+
+                // Notifikasi otomatis langsung ke Pengguna (Relawan)
+                $user->notify(new \App\Notifications\CustomNotification(
+                    'Pendaftaran Relawan Terkirim 🤝',
+                    'Formulir pendaftaran relawan Anda untuk kampanye "' . ($campaign->judul ?? $campaign->name) . '" posisi ' . $request->posisi_dilamar . ' telah berhasil dikirim. Tim kami akan segera meninjau berkas Anda.',
+                    'fas fa-paper-plane',
+                    'text-blue-500',
+                    route('volunteer.application.status', $campaign->slug),
+                    'relawan'
+                ));
             } catch (\Exception $notifEx) {
-                \Log::warning('Admin notification for volunteer app failed: ' . $notifEx->getMessage());
+                \Log::warning('Notification for volunteer app failed: ' . $notifEx->getMessage());
             }
 
             // 4. Redirect Sukses

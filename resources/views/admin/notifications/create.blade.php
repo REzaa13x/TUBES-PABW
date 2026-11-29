@@ -48,6 +48,7 @@
                         <option value="sistem" {{ old('category') == 'sistem' ? 'selected' : '' }}>Sistem</option>
                         <option value="kampanye" {{ old('category') == 'kampanye' ? 'selected' : '' }}>Kampanye</option>
                         <option value="donasi" {{ old('category') == 'donasi' ? 'selected' : '' }}>Donasi</option>
+                        <option value="keuangan" {{ old('category') == 'keuangan' ? 'selected' : '' }}>Keuangan</option>
                         <option value="relawan" {{ old('category') == 'relawan' ? 'selected' : '' }}>Relawan</option>
                     </select>
                 </div>

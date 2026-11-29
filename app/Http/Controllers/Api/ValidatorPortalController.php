@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\DistributionReport;
+use App\Models\Withdrawal;
+use App\Models\DonationTransaction;
 use App\Models\AdminNotification;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -127,5 +129,142 @@ class ValidatorPortalController extends Controller
 
         $reports = $campaign->distributionReports()->latest()->get();
         return response()->json(['status' => 'success', 'data' => $reports]);
+    }
+
+    public function approveWithdrawal($token, $withdrawal_id)
+    {
+        $campaign = $this->getCampaign($token);
+        if (!$campaign) return response()->json(['message' => 'Token tidak valid'], 404);
+
+        $withdrawal = Withdrawal::where('campaign_id', $campaign->id)
+            ->where('id', $withdrawal_id)
+            ->first();
+
+        if (!$withdrawal) return response()->json(['message' => 'Penarikan tidak ditemukan'], 404);
+        if ($withdrawal->status !== 'pending') return response()->json(['message' => 'Penarikan sudah diproses'], 400);
+
+        $usedManual = $campaign->withdrawals()->whereIn('status', ['approved', 'completed'])->sum('amount');
+        $usedValidator = $campaign->distributionReports()->where('status', 'verified')->sum('amount');
+        $actualBalance = $campaign->current_amount - ($usedManual + $usedValidator);
+
+        if ($withdrawal->amount > $actualBalance) {
+            return response()->json(['message' => 'Saldo kampanye tidak mencukupi'], 400);
+        }
+
+        $validatorName = $campaign->validator_name ?: 'Validator Lapangan';
+
+        $withdrawal->update([
+            'status' => 'approved',
+            'transferred_at' => now(),
+            'admin_note' => ($withdrawal->admin_note ? $withdrawal->admin_note . ' | ' : '') . 'Disetujui (ACC) oleh ' . $validatorName . ' pada ' . now()->format('d M Y, H:i') . ' WIB.',
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Penarikan dana berhasil di-ACC',
+            'data' => $withdrawal
+        ]);
+    }
+
+    public function rejectWithdrawal(Request $request, $token, $withdrawal_id)
+    {
+        $campaign = $this->getCampaign($token);
+        if (!$campaign) return response()->json(['message' => 'Token tidak valid'], 404);
+
+        $withdrawal = Withdrawal::where('campaign_id', $campaign->id)
+            ->where('id', $withdrawal_id)
+            ->first();
+
+        if (!$withdrawal) return response()->json(['message' => 'Penarikan tidak ditemukan'], 404);
+        if ($withdrawal->status !== 'pending') return response()->json(['message' => 'Penarikan sudah diproses'], 400);
+
+        $validatorName = $campaign->validator_name ?: 'Validator Lapangan';
+        $reason = $request->input('reason', 'Ditolak oleh validator');
+
+        $withdrawal->update([
+            'status' => 'rejected',
+            'admin_note' => ($withdrawal->admin_note ? $withdrawal->admin_note . ' | ' : '') . 'Ditolak oleh ' . $validatorName . ': ' . $reason,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Penarikan dana ditolak',
+            'data' => $withdrawal
+        ]);
+    }
+
+    public function approveDonation($token, $order_id)
+    {
+        $campaign = $this->getCampaign($token);
+        if (!$campaign) return response()->json(['message' => 'Token tidak valid'], 404);
+
+        $transaction = DonationTransaction::where('campaign_id', $campaign->id)
+            ->where('order_id', $order_id)
+            ->first();
+
+        if (!$transaction) return response()->json(['message' => 'Transaksi donasi tidak ditemukan'], 404);
+        if ($transaction->status === 'VERIFIED') return response()->json(['message' => 'Donasi sudah diverifikasi'], 400);
+
+        $oldStatus = $transaction->status;
+
+        $transaction->update([
+            'status' => 'VERIFIED',
+            'verified_at' => Carbon::now(),
+        ]);
+
+        if ($oldStatus !== 'VERIFIED') {
+            $campaign->increment('current_amount', $transaction->amount);
+        }
+
+        if ($transaction->user && $oldStatus !== 'VERIFIED') {
+            $transaction->user->addCoins(1, 'donation_completed');
+
+            try {
+                $transaction->user->notify(new \App\Notifications\CustomNotification(
+                    'Donasi Berhasil Diverifikasi! 💰',
+                    'Terima kasih banyak! Donasi Anda sebesar Rp ' . number_format($transaction->amount, 0, ',', '.') . ' untuk kampanye "' . $campaign->title . '" telah diverifikasi resmi oleh validator. Poin kebaikan telah ditambahkan ke profil Anda.',
+                    'fas fa-coins',
+                    'text-emerald-500',
+                    route('profiles.index'),
+                    'donasi'
+                ));
+            } catch (\Exception $userNotifEx) {
+                \Log::warning('User notification on api approve donation failed: ' . $userNotifEx->getMessage());
+            }
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Donasi berhasil di-ACC oleh validator',
+            'data' => $transaction
+        ]);
+    }
+
+    public function rejectDonation(Request $request, $token, $order_id)
+    {
+        $campaign = $this->getCampaign($token);
+        if (!$campaign) return response()->json(['message' => 'Token tidak valid'], 404);
+
+        $transaction = DonationTransaction::where('campaign_id', $campaign->id)
+            ->where('order_id', $order_id)
+            ->first();
+
+        if (!$transaction) return response()->json(['message' => 'Transaksi donasi tidak ditemukan'], 404);
+        if ($transaction->status === 'CANCELLED') return response()->json(['message' => 'Donasi sudah dibatalkan'], 400);
+
+        $oldStatus = $transaction->status;
+        $transaction->update([
+            'status' => 'CANCELLED',
+        ]);
+
+        if ($oldStatus === 'VERIFIED') {
+            $campaign->decrement('current_amount', $transaction->amount);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Donasi berhasil ditolak oleh validator',
+            'data' => $transaction
+        ]);
     }
 }

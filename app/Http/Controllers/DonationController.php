@@ -132,6 +132,46 @@ class DonationController extends Controller
             'transfer_deadline' => now()->addHours(24)
         ]);
 
+        // Notifikasi otomatis: Donasi dibuat
+        try {
+            $campaign = Campaign::find($request->campaign_id);
+            $campaignTitle = $campaign ? $campaign->title : 'Kampanye DonGiv';
+
+            // Notifikasi ke User (jika login)
+            if (auth()->check()) {
+                auth()->user()->notify(new \App\Notifications\CustomNotification(
+                    'Donasi Dibuat 💰',
+                    'Transaksi donasi sebesar Rp ' . number_format($request->amount, 0, ',', '.') . ' untuk kampanye "' . $campaignTitle . '" berhasil dibuat. Silakan lakukan pembayaran dan unggah bukti transfer sebelum batas waktu.',
+                    'fas fa-hand-holding-heart',
+                    'text-blue-500',
+                    route('donation.manual.transfer', ['order_id' => $order_id]),
+                    'donasi'
+                ));
+            }
+
+            // Notifikasi ke Admin
+            AdminNotification::create([
+                'title'               => '💰 Donasi Baru Dibuat',
+                'message'             => $request->donor_name . ' membuat pesanan donasi Rp ' . number_format($request->amount, 0, ',', '.') . ' untuk kampanye "' . $campaignTitle . '" (Menunggu transfer).',
+                'category'            => 'donasi',
+                'priority'            => 'low',
+                'icon'                => '💰',
+                'type'                => 'donation_created',
+                'action_label'        => 'Lihat Transaksi',
+                'action_url'          => route('admin.donations.show', $order_id),
+                'related_campaign_id' => $request->campaign_id,
+                'related_user_id'     => auth()->id(),
+                'metadata'            => [
+                    'order_id'       => $order_id,
+                    'amount'         => $request->amount,
+                    'donor_name'     => $request->donor_name,
+                    'campaign_title' => $campaignTitle,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            \Log::warning('Notification on donation create failed: ' . $e->getMessage());
+        }
+
         return redirect()->route('donation.manual.transfer', ['order_id' => $order_id])
             ->with('success', 'Pemesanan donasi berhasil! Silakan lakukan pembayaran dan upload bukti transfer.');
     }
@@ -193,8 +233,22 @@ class DonationController extends Controller
                         'proof_path'     => $path,
                     ],
                 ]);
+
+                // Notifikasi otomatis ke User (Donatur)
+                if (auth()->check()) {
+                    auth()->user()->notify(new \App\Notifications\CustomNotification(
+                        'Bukti Transfer Diterima 📎',
+                        'Bukti transfer donasi Anda sebesar Rp ' . number_format($transaction->amount, 0, ',', '.') .
+                            ($campaign ? ' untuk kampanye "' . $campaign->title . '"' : '') .
+                            ' berhasil diunggah. Tim kami sedang memverifikasi pembayaran Anda.',
+                        'fas fa-file-invoice-dollar',
+                        'text-amber-500',
+                        route('profiles.index'),
+                        'donasi'
+                    ));
+                }
             } catch (\Exception $notifEx) {
-                \Log::warning('Admin notification for proof upload failed: ' . $notifEx->getMessage());
+                \Log::warning('Admin/User notification for proof upload failed: ' . $notifEx->getMessage());
             }
 
             return redirect()->route('donation.success', ['order_id' => $order_id, 'amount' => $transaction->amount])
@@ -304,9 +358,25 @@ class DonationController extends Controller
             }
         }
 
-        // Award coins if transaction is marked as VERIFIED (Paid) and was previously not verified
+        // Award coins and notify user if transaction is marked as VERIFIED (Paid) and was previously not verified
         if ($request->status === 'VERIFIED' && $oldStatus !== 'VERIFIED' && $transaction->user) {
             $transaction->user->addCoins(1, 'donation_completed');
+
+            try {
+                $campaign = \App\Models\Campaign::find($transaction->campaign_id);
+                $campaignTitle = $campaign ? $campaign->title : 'DonGiv';
+
+                $transaction->user->notify(new \App\Notifications\CustomNotification(
+                    'Donasi Berhasil Diverifikasi! 💰',
+                    'Terima kasih banyak! Donasi Anda sebesar Rp ' . number_format($transaction->amount, 0, ',', '.') . ' untuk kampanye "' . $campaignTitle . '" telah berhasil diverifikasi. Poin kebaikan telah ditambahkan ke profil Anda.',
+                    'fas fa-coins',
+                    'text-emerald-500',
+                    route('profiles.index'),
+                    'donasi'
+                ));
+            } catch (\Exception $userNotifEx) {
+                \Log::warning('User notification on donation verified failed: ' . $userNotifEx->getMessage());
+            }
         }
 
         // Determine success message based on status

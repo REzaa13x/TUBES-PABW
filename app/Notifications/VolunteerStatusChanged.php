@@ -27,40 +27,26 @@ class VolunteerStatusChanged extends Notification
         return ['database'];
     }
 
-    public function checkStatus($slug)
-{
-    // 1. Cari Kampanye berdasarkan Slug
-    $campaign = Campaign::where('slug', $slug)->firstOrFail();
+    public function toDatabase($notifiable)
+    {
+        return $this->toArray($notifiable);
+    }
 
-    // 2. Cari Lamaran User untuk kampanye ini
-    // Asumsi: Ada tabel 'volunteers' yang punya user_id dan campaign_id
-    $application = Volunteer::where('user_id', auth()->id())
-                            ->where('campaign_id', $campaign->id)
-                            ->firstOrFail();
+    public function toArray($notifiable)
+    {
+        $isApproved = $this->status === 'approved';
+        $targetUrl = route('volunteer.application.status', $this->campaignSlug);
 
-    // 3. Tampilkan View Status
-    return view('volunteer.status', [
-        'campaign' => $campaign,
-        'status' => $application->status // pastikan kolom status ada di tabel volunteers
-    ]);
-}
-
-   public function toArray($notifiable)
-{
-    $isApproved = $this->status === 'approved';
-    
-    // PERUBAHAN DISINI: Arahkan ke route status yang baru kita buat
-    $targetUrl = route('volunteer.application.status', $this->campaignSlug);
-
-    return [
-        'title'   => $isApproved ? 'Lamaran Diterima! 🎉' : 'Lamaran Ditolak',
-        'message' => $isApproved 
-            ? "Selamat! Anda diterima sebagai relawan untuk \"{$this->campaignTitle}\"." 
-            : "Mohon maaf, lamaran Anda untuk \"{$this->campaignTitle}\" belum dapat kami terima.",
-        'status'  => $this->status,
-        'url'     => $targetUrl, // <--- User akan diarahkan ke halaman status yang personal
-        'icon'    => $isApproved ? 'fas fa-check-circle' : 'fas fa-times-circle',
-        'color'   => $isApproved ? 'text-green-500' : 'text-red-500',
-    ];
-}
+        return [
+            'title'    => $isApproved ? 'Lamaran Diterima! 🎉' : 'Lamaran Belum Diterima',
+            'message'  => $isApproved 
+                ? "Selamat! Anda resmi diterima sebagai relawan untuk program \"{$this->campaignTitle}\". Silakan cek detail keputusan dan petunjuk kegiatan selanjutnya." 
+                : "Mohon maaf, lamaran Anda untuk program \"{$this->campaignTitle}\" belum dapat kami terima saat ini.",
+            'status'   => $this->status,
+            'url'      => $targetUrl,
+            'category' => 'relawan',
+            'icon'     => $isApproved ? 'fas fa-handshake' : 'fas fa-times-circle',
+            'color'    => $isApproved ? 'text-emerald-500' : 'text-rose-500',
+        ];
+    }
 }

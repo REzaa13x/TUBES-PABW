@@ -16,17 +16,19 @@ class CustomNotification extends Notification
     protected $icon;
     protected $color;
     protected $url;
+    protected $category;
 
     /**
      * Create a new notification instance.
      */
-    public function __construct($title, $message, $icon = 'fas fa-bell', $color = 'text-blue-500', $url = '#')
+    public function __construct($title, $message, $icon = 'fas fa-bell', $color = 'text-blue-500', $url = '#', $category = null)
     {
         $this->title = $title;
         $this->message = $message;
         $this->icon = $icon;
         $this->color = $color;
         $this->url = $url;
+        $this->category = $category;
     }
 
     /**
@@ -44,13 +46,7 @@ class CustomNotification extends Notification
      */
     public function toDatabase(object $notifiable): array
     {
-        return [
-            'title' => $this->title,
-            'message' => $this->message,
-            'icon' => $this->icon,
-            'color' => $this->color,
-            'url' => $this->url,
-        ];
+        return $this->toArray($notifiable);
     }
 
     /**
@@ -72,12 +68,28 @@ class CustomNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
+        $category = $this->category;
+        if (!$category) {
+            $lowerTitle = strtolower($this->title);
+            $lowerMessage = strtolower($this->message);
+            if (str_contains($lowerTitle, 'relawan') || str_contains($lowerMessage, 'relawan') || str_contains($lowerTitle, 'lamaran')) {
+                $category = 'relawan';
+            } elseif (str_contains($lowerTitle, 'donasi') || str_contains($lowerMessage, 'donasi') || str_contains($lowerTitle, 'dana') || str_contains($lowerTitle, 'transfer')) {
+                $category = 'donasi';
+            } elseif (str_contains($lowerTitle, 'kampanye') || str_contains($lowerMessage, 'kampanye')) {
+                $category = 'kampanye';
+            } else {
+                $category = 'sistem';
+            }
+        }
+
         return [
-            'title' => $this->title,
-            'message' => $this->message,
-            'icon' => $this->icon,
-            'color' => $this->color,
-            'url' => $this->url,
+            'title'    => $this->title,
+            'message'  => $this->message,
+            'icon'     => $this->icon,
+            'color'    => $this->color,
+            'url'      => $this->url,
+            'category' => $category,
         ];
     }
 }

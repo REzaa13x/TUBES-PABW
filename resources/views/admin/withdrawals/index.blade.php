@@ -107,6 +107,13 @@
                                         <div class="ml-4">
                                             <div class="text-sm font-bold text-gray-900 line-clamp-1 max-w-xs">{{ $campaign->title }}</div>
                                             <div class="text-xs text-gray-500">Target: Rp {{ number_format($campaign->target_amount, 0, ',', '.') }}</div>
+                                            @if(!empty($campaign->pending_withdrawals_count) && $campaign->pending_withdrawals_count > 0)
+                                                <div class="mt-1">
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                        <i class="fas fa-clock text-[9px] animate-pulse"></i> {{ $campaign->pending_withdrawals_count }} Menunggu ACC Validator
+                                                    </span>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -136,7 +143,8 @@
                                         @if($balance > 0)
                                             <button type="button" 
                                                 onclick="openExpenseModal({{ $campaign->id }}, '{{ addslashes($campaign->title) }}', {{ $balance }})"
-                                                class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-bold rounded-lg text-white bg-red-600 hover:bg-red-700 shadow-md shadow-red-200 transition-all transform hover:-translate-y-0.5 active:scale-95">
+                                                class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-bold rounded-lg text-white bg-red-600 hover:bg-red-700 shadow-md shadow-red-200 transition-all transform hover:-translate-y-0.5 active:scale-95"
+                                                title="Ajukan Penggunaan Dana (Perlu ACC Validator)">
                                                 <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
                                                 Pakai Dana
                                             </button>
@@ -180,8 +188,8 @@
         <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full border border-gray-100">
             <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600"><i class="fas fa-minus text-xs"></i></div>
-                    Catat Pengeluaran
+                    <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600"><i class="fas fa-hand-holding-usd text-xs"></i></div>
+                    Ajukan Penarikan Dana (Pakai Dana)
                 </h3>
                 <button type="button" onclick="closeExpenseModal()" class="text-gray-400 hover:text-gray-600 transition-colors"><i class="fas fa-times text-lg"></i></button>
             </div>
@@ -191,13 +199,21 @@
                 <div class="px-6 py-6">
                     <input type="hidden" name="campaign_id" id="modal_campaign_id">
                     
-                    <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-4 mb-6 flex items-start gap-3">
+                    <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-4 mb-4 flex items-start gap-3">
                         <i class="fas fa-info-circle text-blue-500 mt-1"></i>
-                        <div>
+                        <div class="flex-1">
                             <p class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-0.5">Sumber Dana</p>
                             <p class="text-sm font-bold text-gray-800 line-clamp-1" id="modal_campaign_title">-</p>
                             <p class="text-xs text-gray-500 mt-1">Saldo Tersedia: <span class="font-bold text-gray-800" id="modal_max_balance">Rp 0</span></p>
                         </div>
+                    </div>
+
+                    {{-- Notice ACC Validator --}}
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-6 flex items-start gap-2.5">
+                        <i class="fas fa-user-shield text-amber-600 mt-0.5 text-xs"></i>
+                        <p class="text-xs text-amber-800 leading-relaxed font-medium">
+                            <strong>Wajib ACC Validator:</strong> Penarikan dana ini akan berstatus <em>Menunggu Persetujuan</em> dan <strong>tidak akan tercatat di riwayat keluar</strong> sebelum di-ACC oleh validator kampanye.
+                        </p>
                     </div>
 
                     <div class="space-y-5">
@@ -235,20 +251,43 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1 ml-1">Detail Keterangan</label>
-                            <textarea name="description" id="description" rows="3" required class="block w-full border border-gray-300 rounded-xl py-2 px-3 focus:outline-none focus:ring-red-500 sm:text-sm transition-shadow" placeholder="Contoh: Pembelian 50 sak semen di Toko Bangunan Jaya..."></textarea>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1 ml-1">Keperluan / Tujuan Penggunaan</label>
+                            <textarea name="description" id="description" rows="2" required class="block w-full border border-gray-300 rounded-xl py-2 px-3 focus:outline-none focus:ring-red-500 sm:text-sm transition-shadow" placeholder="Contoh: Pembelian paket sembako untuk posko pengungsi..."></textarea>
+                        </div>
+
+                        {{-- Input Detail Nota & Nomor Nota --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1 ml-1">
+                                    <i class="fas fa-hashtag text-blue-500 mr-1"></i> Nomor Nota / Faktur
+                                </label>
+                                <input type="text" name="invoice_number" id="invoice_number" 
+                                    class="block w-full border border-gray-300 rounded-xl py-2 px-3 focus:outline-none focus:ring-blue-500 sm:text-sm transition-shadow font-medium"
+                                    placeholder="Misal: NOTA-2026/05/012">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1 ml-1">
+                                    <i class="fas fa-file-invoice text-blue-500 mr-1"></i> Foto Bukti Nota/Struk
+                                </label>
+                                <input type="file" name="proof_file" accept="image/*" class="block w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-colors"/>
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1 ml-1">Bukti Nota/Struk</label>
-                            <input type="file" name="proof_file" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 transition-colors"/>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1 ml-1">
+                                <i class="fas fa-list-ol text-blue-500 mr-1"></i> Rincian Belanja pada Nota (Detail Nota)
+                            </label>
+                            <textarea name="receipt_detail" id="receipt_detail" rows="2" class="block w-full border border-gray-300 rounded-xl py-2 px-3 focus:outline-none focus:ring-blue-500 sm:text-sm transition-shadow" placeholder="Tuliskan rincian barang: 50 karung beras @ Rp 140.000, 50 dus mie instan @ Rp 110.000..."></textarea>
+                            <p class="text-[10px] text-gray-400 mt-1 ml-1 leading-relaxed">
+                                <i class="fas fa-info-circle text-blue-500"></i> Detail nota dan foto fisik ini akan diperiksa & dicentang langsung oleh validator sebelum dana resmi dicairkan.
+                            </p>
                         </div>
                     </div>
                 </div>
                 
                 <div class="bg-gray-50 px-6 py-4 flex flex-row-reverse gap-3 rounded-b-2xl">
                     <button type="submit" id="submitBtn" class="w-full sm:w-auto inline-flex justify-center items-center rounded-xl border border-transparent shadow-lg shadow-red-200 px-5 py-2.5 bg-red-600 text-sm font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all transform hover:-translate-y-0.5">
-                        <i class="fas fa-save mr-2"></i> Simpan
+                        <i class="fas fa-paper-plane mr-2"></i> Ajukan Penarikan Dana
                     </button>
                     <button type="button" onclick="closeExpenseModal()" class="w-full sm:w-auto inline-flex justify-center items-center rounded-xl border border-gray-300 shadow-sm px-5 py-2.5 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-200 transition-all">
                         Batal

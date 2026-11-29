@@ -120,7 +120,13 @@
                                                 @endif
                                             </div>
                                         </div>
-                                        <a href="{{ $notification->data['url'] ?? '#' }}" class="absolute inset-0 z-10"></a>
+                                        @php
+                                            $notifTargetUrl = $notification->data['url'] ?? $notification->data['action_url'] ?? route('notifications.index');
+                                            if ($notifTargetUrl === '#') {
+                                                $notifTargetUrl = route('notifications.index');
+                                            }
+                                        @endphp
+                                        <a href="{{ $notifTargetUrl }}" class="absolute inset-0 z-10"></a>
                                     </div>
                                 @empty
                                     <div class="px-4 py-12 text-center text-slate-400">
