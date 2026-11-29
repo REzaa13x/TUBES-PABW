@@ -232,9 +232,7 @@ Route::prefix('v1')->middleware(['cors', 'auth:sanctum', 'throttle:30,1'])->grou
     Route::get('/locations/search', [\App\Http\Controllers\Api\CampaignLocationController::class, 'search']);
     Route::get('/locations/reverse', [\App\Http\Controllers\Api\CampaignLocationController::class, 'reverse']);
 });
-Route::prefix('v1')->middleware(['cors', 'auth:sanctum', 'throttle:30,1'])->group(function () {
-    Route::get('/locations/revese', [\App\Http\Controllers\Api\CampaignLocationController::class, 'reverse']);
-});
+// Typo route '/locations/revese' removed — the correct '/locations/reverse' is already defined above.
 
 // Public campaign information and DonGiv help, with per-client throttling.
 Route::post('v1/chatbot/message', [\App\Http\Controllers\Api\ChatbotController::class, 'message'])
