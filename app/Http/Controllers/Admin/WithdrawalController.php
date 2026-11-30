@@ -144,33 +144,46 @@ class WithdrawalController extends Controller
     // Menampilkan Riwayat Transaksi Per Kampanye (Buku Kas & Rekapan Akhir)
     public function history($id)
     {
-        $campaign = Campaign::with([
-            'withdrawals' => function($query) {
-                // HANYA yang sudah disetujui (ACC) atau selesai yang masuk ke riwayat keluar
-                $query->whereIn('status', ['approved', 'completed'])->latest();
-            },
-            'distributionReports' => function($query) {
-                $query->where('status', 'verified')->latest();
-            },
-            'donationTransactions' => function($query) {
-                $query->where('status', 'VERIFIED')->latest();
-            },
-            'donations' => function($query) {
-                $query->where('status', 'paid')->latest();
-            }
-        ])->findOrFail($id);
+        try {
+            $campaign = Campaign::with([
+                'withdrawals' => function($query) {
+                    // HANYA yang sudah disetujui (ACC) atau selesai yang masuk ke riwayat keluar
+                    $query->whereIn('status', ['approved', 'completed'])->latest();
+                },
+                'distributionReports' => function($query) {
+                    $query->where('status', 'verified')->latest();
+                },
+                'donationTransactions' => function($query) {
+                    $query->where('status', 'VERIFIED')->latest();
+                },
+                'donations' => function($query) {
+                    $query->where('status', 'paid')->latest();
+                }
+            ])->findOrFail($id);
+        } catch (\Exception $e) {
+            // Fallback tanpa eager load jika tabel belum ada
+            $campaign = Campaign::findOrFail($id);
+        }
 
         // Ambil pengajuan penarikan yang masih menunggu ACC validator
-        $pendingWithdrawals = Withdrawal::where('campaign_id', $campaign->id)
-            ->where('status', 'pending')
-            ->latest()
-            ->get();
+        try {
+            $pendingWithdrawals = Withdrawal::where('campaign_id', $campaign->id)
+                ->where('status', 'pending')
+                ->latest()
+                ->get();
+        } catch (\Exception $e) {
+            $pendingWithdrawals = collect();
+        }
 
         // Ambil pengajuan yang ditolak validator jika ada
-        $rejectedWithdrawals = Withdrawal::where('campaign_id', $campaign->id)
-            ->where('status', 'rejected')
-            ->latest()
-            ->get();
+        try {
+            $rejectedWithdrawals = Withdrawal::where('campaign_id', $campaign->id)
+                ->where('status', 'rejected')
+                ->latest()
+                ->get();
+        } catch (\Exception $e) {
+            $rejectedWithdrawals = collect();
+        }
 
         // Pastikan token ada untuk link validator
         if (!$campaign->distribution_token) {
