@@ -104,20 +104,12 @@
                         <span class="text-gray-700 text-xs font-bold">Provinsi</span>
                         <select id="admin_provinsi" name="provinsi" onchange="onAdminProvinsiChanged()" class="block w-full mt-1 text-sm border-gray-300 rounded-md focus:border-purple-400 focus:outline-none focus:shadow-outline-purple form-select" required>
                             <option value="">Pilih Provinsi</option>
-                            <option value="DKI Jakarta">DKI Jakarta</option>
-                            <option value="Jawa Barat">Jawa Barat</option>
-                            <option value="Jawa Tengah">Jawa Tengah</option>
-                            <option value="Jawa Timur">Jawa Timur</option>
-                            <option value="Bali">Bali</option>
-                            <option value="Sumatera Utara">Sumatera Utara</option>
-                            <option value="Sulawesi Selatan">Sulawesi Selatan</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="relative">
                         <span class="text-gray-700 text-xs font-bold">Kota / Kabupaten</span>
-                        <select id="admin_kabupaten" name="kabupaten" onchange="updateAdminConsolidatedLocation()" class="block w-full mt-1 text-sm border-gray-300 rounded-md focus:border-purple-400 focus:outline-none focus:shadow-outline-purple form-select" required>
-                            <option value="">Pilih Kota / Kabupaten</option>
-                        </select>
+                        <input type="text" id="admin_kabupaten" name="kabupaten" oninput="onAdminKabupatenInput()" onchange="updateAdminConsolidatedLocation()" class="block w-full mt-1 text-sm border-gray-300 rounded-md focus:border-purple-400 focus:outline-none focus:shadow-outline-purple form-input" placeholder="Ketik nama kota / kabupaten..." autocomplete="off" required />
+                        <ul id="admin_kabupaten_suggestions" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden"></ul>
                     </div>
                 </div>
 
@@ -161,79 +153,104 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/indonesia-locations.js') }}"></script>
 <script>
-    const indonesiaLocations = {
-        'DKI Jakarta': [
-          'Jakarta Pusat',
-          'Jakarta Selatan',
-          'Jakarta Barat',
-          'Jakarta Utara',
-          'Jakarta Timur'
-        ],
-        'Jawa Barat': [
-          'Bandung',
-          'Bogor',
-          'Depok',
-          'Bekasi',
-          'Cirebon',
-          'Tasikmalaya',
-          'Sukabumi'
-        ],
-        'Jawa Tengah': [
-          'Semarang',
-          'Surakarta (Solo)',
-          'Yogyakarta',
-          'Magelang',
-          'Pekalongan'
-        ],
-        'Jawa Timur': [
-          'Surabaya',
-          'Malang',
-          'Sidoarjo',
-          'Gresik',
-          'Banyuwangi',
-          'Madiun'
-        ],
-        'Bali': [
-          'Denpasar',
-          'Badung',
-          'Gianyar',
-          'Buleleng',
-          'Tabanan'
-        ],
-        'Sumatera Utara': [
-          'Medan',
-          'Binjai',
-          'Pematangsiantar',
-          'Deli Serdang'
-        ],
-        'Sulawesi Selatan': [
-          'Makassar',
-          'Gowa',
-          'Maros',
-          'Parepare'
-        ]
-    };
+    // Populate provinsi dropdown dari data lengkap
+    (function() {
+        const provSelect = document.getElementById('admin_provinsi');
+        indonesiaProvinces.forEach(prov => {
+            const opt = document.createElement('option');
+            opt.value = prov;
+            opt.textContent = prov;
+            provSelect.appendChild(opt);
+        });
+    })();
+
+    let currentCities = [];
 
     function onAdminProvinsiChanged() {
         const provSelect = document.getElementById('admin_provinsi');
-        const kabSelect = document.getElementById('admin_kabupaten');
+        const kabInput = document.getElementById('admin_kabupaten');
         const selectedProv = provSelect.value;
 
-        // Reset Kota
-        kabSelect.innerHTML = '<option value="">Pilih Kota / Kabupaten</option>';
+        // Reset kota
+        kabInput.value = '';
+        currentCities = [];
+        hideSuggestions();
 
         if (selectedProv && indonesiaLocations[selectedProv]) {
-            indonesiaLocations[selectedProv].forEach(city => {
-                const opt = document.createElement('option');
-                opt.value = city;
-                opt.textContent = city;
-                kabSelect.appendChild(opt);
-            });
+            currentCities = indonesiaLocations[selectedProv];
         }
 
         updateAdminConsolidatedLocation();
     }
+
+    function onAdminKabupatenInput() {
+        const kabInput = document.getElementById('admin_kabupaten');
+        const suggestionsEl = document.getElementById('admin_kabupaten_suggestions');
+        const query = kabInput.value.toLowerCase().trim();
+
+        if (!query || currentCities.length === 0) {
+            hideSuggestions();
+            updateAdminConsolidatedLocation();
+            return;
+        }
+
+        const filtered = currentCities.filter(city => city.toLowerCase().includes(query));
+        suggestionsEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+            hideSuggestions();
+            updateAdminConsolidatedLocation();
+            return;
+        }
+
+        filtered.forEach(city => {
+            const li = document.createElement('li');
+            li.textContent = city;
+            li.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-purple-50 hover:text-purple-700';
+            li.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                kabInput.value = city;
+                hideSuggestions();
+                updateAdminConsolidatedLocation();
+            });
+            suggestionsEl.appendChild(li);
+        });
+
+        suggestionsEl.classList.remove('hidden');
+        updateAdminConsolidatedLocation();
+    }
+
+    function hideSuggestions() {
+        document.getElementById('admin_kabupaten_suggestions').classList.add('hidden');
+    }
+
+    // Hide suggestions on blur
+    document.getElementById('admin_kabupaten').addEventListener('blur', function() {
+        setTimeout(hideSuggestions, 200);
+    });
+
+    // Show all cities when focusing on empty input
+    document.getElementById('admin_kabupaten').addEventListener('focus', function() {
+        if (this.value === '' && currentCities.length > 0) {
+            const suggestionsEl = document.getElementById('admin_kabupaten_suggestions');
+            suggestionsEl.innerHTML = '';
+            currentCities.forEach(city => {
+                const li = document.createElement('li');
+                li.textContent = city;
+                li.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-purple-50 hover:text-purple-700';
+                li.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    document.getElementById('admin_kabupaten').value = city;
+                    hideSuggestions();
+                    updateAdminConsolidatedLocation();
+                });
+                suggestionsEl.appendChild(li);
+            });
+            suggestionsEl.classList.remove('hidden');
+        }
+    });
 
     function updateAdminConsolidatedLocation() {
         const prov = document.getElementById('admin_provinsi').value;

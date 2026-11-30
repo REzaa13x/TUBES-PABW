@@ -82,20 +82,12 @@
                         <span class="text-gray-700 text-xs font-bold">Provinsi</span>
                         <select id="admin_provinsi" name="provinsi" onchange="onAdminProvinsiChanged()" class="w-full border px-3 py-2 rounded-lg bg-white mt-1 text-sm font-semibold" required>
                             <option value="">Pilih Provinsi</option>
-                            <option value="DKI Jakarta" {{ old('provinsi', $campaign->provinsi) == 'DKI Jakarta' ? 'selected' : '' }}>DKI Jakarta</option>
-                            <option value="Jawa Barat" {{ old('provinsi', $campaign->provinsi) == 'Jawa Barat' ? 'selected' : '' }}>Jawa Barat</option>
-                            <option value="Jawa Tengah" {{ old('provinsi', $campaign->provinsi) == 'Jawa Tengah' ? 'selected' : '' }}>Jawa Tengah</option>
-                            <option value="Jawa Timur" {{ old('provinsi', $campaign->provinsi) == 'Jawa Timur' ? 'selected' : '' }}>Jawa Timur</option>
-                            <option value="Bali" {{ old('provinsi', $campaign->provinsi) == 'Bali' ? 'selected' : '' }}>Bali</option>
-                            <option value="Sumatera Utara" {{ old('provinsi', $campaign->provinsi) == 'Sumatera Utara' ? 'selected' : '' }}>Sumatera Utara</option>
-                            <option value="Sulawesi Selatan" {{ old('provinsi', $campaign->provinsi) == 'Sulawesi Selatan' ? 'selected' : '' }}>Sulawesi Selatan</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="relative">
                         <span class="text-gray-700 text-xs font-bold">Kota / Kabupaten</span>
-                        <select id="admin_kabupaten" name="kabupaten" onchange="updateAdminConsolidatedLocation()" class="w-full border px-3 py-2 rounded-lg bg-white mt-1 text-sm font-semibold" required>
-                            <option value="">Pilih Kota / Kabupaten</option>
-                        </select>
+                        <input type="text" id="admin_kabupaten" name="kabupaten" value="{{ old('kabupaten', $campaign->kabupaten) }}" oninput="onAdminKabupatenInput()" onchange="updateAdminConsolidatedLocation()" class="w-full border px-3 py-2 rounded-lg bg-white mt-1 text-sm font-semibold" placeholder="Ketik nama kota / kabupaten..." autocomplete="off" required />
+                        <ul id="admin_kabupaten_suggestions" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden"></ul>
                     </div>
                 </div>
 
@@ -157,79 +149,107 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/indonesia-locations.js') }}"></script>
 <script>
-    const indonesiaLocations = {
-        'DKI Jakarta': [
-          'Jakarta Pusat',
-          'Jakarta Selatan',
-          'Jakarta Barat',
-          'Jakarta Utara',
-          'Jakarta Timur'
-        ],
-        'Jawa Barat': [
-          'Bandung',
-          'Bogor',
-          'Depok',
-          'Bekasi',
-          'Cirebon',
-          'Tasikmalaya',
-          'Sukabumi'
-        ],
-        'Jawa Tengah': [
-          'Semarang',
-          'Surakarta (Solo)',
-          'Yogyakarta',
-          'Magelang',
-          'Pekalongan'
-        ],
-        'Jawa Timur': [
-          'Surabaya',
-          'Malang',
-          'Sidoarjo',
-          'Gresik',
-          'Banyuwangi',
-          'Madiun'
-        ],
-        'Bali': [
-          'Denpasar',
-          'Badung',
-          'Gianyar',
-          'Buleleng',
-          'Tabanan'
-        ],
-        'Sumatera Utara': [
-          'Medan',
-          'Binjai',
-          'Pematangsiantar',
-          'Deli Serdang'
-        ],
-        'Sulawesi Selatan': [
-          'Makassar',
-          'Gowa',
-          'Maros',
-          'Parepare'
-        ]
-    };
+    let currentCities = [];
+
+    // Populate provinsi dropdown dari data lengkap
+    (function() {
+        const provSelect = document.getElementById('admin_provinsi');
+        const initialProv = "{{ old('provinsi', $campaign->provinsi) }}";
+        indonesiaProvinces.forEach(prov => {
+            const opt = document.createElement('option');
+            opt.value = prov;
+            opt.textContent = prov;
+            if (prov === initialProv) opt.selected = true;
+            provSelect.appendChild(opt);
+        });
+        // Load cities for initial province
+        if (initialProv && indonesiaLocations[initialProv]) {
+            currentCities = indonesiaLocations[initialProv];
+        }
+    })();
 
     function onAdminProvinsiChanged() {
         const provSelect = document.getElementById('admin_provinsi');
-        const kabSelect = document.getElementById('admin_kabupaten');
+        const kabInput = document.getElementById('admin_kabupaten');
         const selectedProv = provSelect.value;
 
-        // Reset Kota
-        kabSelect.innerHTML = '<option value="">Pilih Kota / Kabupaten</option>';
+        kabInput.value = '';
+        currentCities = [];
+        hideSuggestions();
 
         if (selectedProv && indonesiaLocations[selectedProv]) {
-            indonesiaLocations[selectedProv].forEach(city => {
-                const opt = document.createElement('option');
-                opt.value = city;
-                opt.textContent = city;
-                kabSelect.appendChild(opt);
-            });
+            currentCities = indonesiaLocations[selectedProv];
         }
 
         updateAdminConsolidatedLocation();
     }
+
+    function onAdminKabupatenInput() {
+        const kabInput = document.getElementById('admin_kabupaten');
+        const suggestionsEl = document.getElementById('admin_kabupaten_suggestions');
+        const query = kabInput.value.toLowerCase().trim();
+
+        if (!query || currentCities.length === 0) {
+            hideSuggestions();
+            updateAdminConsolidatedLocation();
+            return;
+        }
+
+        const filtered = currentCities.filter(city => city.toLowerCase().includes(query));
+        suggestionsEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+            hideSuggestions();
+            updateAdminConsolidatedLocation();
+            return;
+        }
+
+        filtered.forEach(city => {
+            const li = document.createElement('li');
+            li.textContent = city;
+            li.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-blue-50 hover:text-blue-700';
+            li.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                kabInput.value = city;
+                hideSuggestions();
+                updateAdminConsolidatedLocation();
+            });
+            suggestionsEl.appendChild(li);
+        });
+
+        suggestionsEl.classList.remove('hidden');
+        updateAdminConsolidatedLocation();
+    }
+
+    function hideSuggestions() {
+        document.getElementById('admin_kabupaten_suggestions').classList.add('hidden');
+    }
+
+    document.getElementById('admin_kabupaten').addEventListener('blur', function() {
+        setTimeout(hideSuggestions, 200);
+    });
+
+    document.getElementById('admin_kabupaten').addEventListener('focus', function() {
+        if (this.value === '' && currentCities.length > 0) {
+            const suggestionsEl = document.getElementById('admin_kabupaten_suggestions');
+            suggestionsEl.innerHTML = '';
+            currentCities.forEach(city => {
+                const li = document.createElement('li');
+                li.textContent = city;
+                li.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-blue-50 hover:text-blue-700';
+                li.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    document.getElementById('admin_kabupaten').value = city;
+                    hideSuggestions();
+                    updateAdminConsolidatedLocation();
+                });
+                suggestionsEl.appendChild(li);
+            });
+            suggestionsEl.classList.remove('hidden');
+        }
+    });
 
     function updateAdminConsolidatedLocation() {
         const prov = document.getElementById('admin_provinsi').value;
@@ -248,16 +268,5 @@
         const consolidated = parts.join(', ');
         document.getElementById('admin_lokasi_consolidated').value = consolidated;
     }
-
-    // Set initial city if province is set
-    window.addEventListener('DOMContentLoaded', () => {
-        const initialProv = "{{ old('provinsi', $campaign->provinsi) }}";
-        const initialKab = "{{ old('kabupaten', $campaign->kabupaten) }}";
-
-        if (initialProv) {
-            onAdminProvinsiChanged();
-            document.getElementById('admin_kabupaten').value = initialKab;
-        }
-    });
 </script>
 @endpush
