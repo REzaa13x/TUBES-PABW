@@ -120,6 +120,7 @@
                 <div class="lg:col-span-9">
                     
                     {{-- Alert Success --}}
+                    <script src="{{ asset('js/indonesia-locations.js') }}"></script>
                     <script>
                         // Global functions for onclick attributes
                         function openModalDonasi() {
@@ -844,78 +845,104 @@
                         });
 
                         // --- LOCATION & GEOLOCATION LOGIC ---
-                        const indonesiaLocations = {
-                            'DKI Jakarta': [
-                              'Jakarta Pusat',
-                              'Jakarta Selatan',
-                              'Jakarta Barat',
-                              'Jakarta Utara',
-                              'Jakarta Timur'
-                            ],
-                            'Jawa Barat': [
-                              'Bandung',
-                              'Bogor',
-                              'Depok',
-                              'Bekasi',
-                              'Cirebon',
-                              'Tasikmalaya',
-                              'Sukabumi'
-                            ],
-                            'Jawa Tengah': [
-                              'Semarang',
-                              'Surakarta (Solo)',
-                              'Yogyakarta',
-                              'Magelang',
-                              'Pekalongan'
-                            ],
-                            'Jawa Timur': [
-                              'Surabaya',
-                              'Malang',
-                              'Sidoarjo',
-                              'Gresik',
-                              'Banyuwangi',
-                              'Madiun'
-                            ],
-                            'Bali': [
-                              'Denpasar',
-                              'Badung',
-                              'Gianyar',
-                              'Buleleng',
-                              'Tabanan'
-                            ],
-                            'Sumatera Utara': [
-                              'Medan',
-                              'Binjai',
-                              'Pematangsiantar',
-                              'Deli Serdang'
-                            ],
-                            'Sulawesi Selatan': [
-                              'Makassar',
-                              'Gowa',
-                              'Maros',
-                              'Parepare'
-                            ]
-                        };
+                        // indonesiaLocations and indonesiaProvinces loaded from external JS file
+
+                        let webCurrentCities = [];
+
+                        // Populate provinsi dropdown
+                        (function() {
+                            const provSelect = document.getElementById('web_provinsi');
+                            if (provSelect && typeof indonesiaProvinces !== 'undefined') {
+                                indonesiaProvinces.forEach(prov => {
+                                    const opt = document.createElement('option');
+                                    opt.value = prov;
+                                    opt.textContent = prov;
+                                    provSelect.appendChild(opt);
+                                });
+                            }
+                        })();
 
                         function onWebProvinsiChanged() {
                             const provSelect = document.getElementById('web_provinsi');
-                            const kabSelect = document.getElementById('web_kabupaten');
+                            const kabInput = document.getElementById('web_kabupaten');
                             const selectedProv = provSelect.value;
 
-                            // Reset Kota
-                            kabSelect.innerHTML = '<option value="">Pilih Kota / Kabupaten</option>';
+                            kabInput.value = '';
+                            webCurrentCities = [];
+                            hideWebSuggestions();
 
                             if (selectedProv && indonesiaLocations[selectedProv]) {
-                                indonesiaLocations[selectedProv].forEach(city => {
-                                    const opt = document.createElement('option');
-                                    opt.value = city;
-                                    opt.textContent = city;
-                                    kabSelect.appendChild(opt);
-                                });
+                                webCurrentCities = indonesiaLocations[selectedProv];
                             }
 
                             updateWebConsolidatedLocation();
                         }
+
+                        function onWebKabupatenInput() {
+                            const kabInput = document.getElementById('web_kabupaten');
+                            const suggestionsEl = document.getElementById('web_kabupaten_suggestions');
+                            const query = kabInput.value.toLowerCase().trim();
+
+                            if (!query || webCurrentCities.length === 0) {
+                                hideWebSuggestions();
+                                updateWebConsolidatedLocation();
+                                return;
+                            }
+
+                            const filtered = webCurrentCities.filter(city => city.toLowerCase().includes(query));
+                            suggestionsEl.innerHTML = '';
+
+                            if (filtered.length === 0) {
+                                hideWebSuggestions();
+                                updateWebConsolidatedLocation();
+                                return;
+                            }
+
+                            filtered.forEach(city => {
+                                const li = document.createElement('li');
+                                li.textContent = city;
+                                li.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-blue-50 hover:text-blue-700';
+                                li.addEventListener('mousedown', function(e) {
+                                    e.preventDefault();
+                                    kabInput.value = city;
+                                    hideWebSuggestions();
+                                    updateWebConsolidatedLocation();
+                                });
+                                suggestionsEl.appendChild(li);
+                            });
+
+                            suggestionsEl.classList.remove('hidden');
+                            updateWebConsolidatedLocation();
+                        }
+
+                        function hideWebSuggestions() {
+                            const el = document.getElementById('web_kabupaten_suggestions');
+                            if (el) el.classList.add('hidden');
+                        }
+
+                        document.getElementById('web_kabupaten').addEventListener('blur', function() {
+                            setTimeout(hideWebSuggestions, 200);
+                        });
+
+                        document.getElementById('web_kabupaten').addEventListener('focus', function() {
+                            if (this.value === '' && webCurrentCities.length > 0) {
+                                const suggestionsEl = document.getElementById('web_kabupaten_suggestions');
+                                suggestionsEl.innerHTML = '';
+                                webCurrentCities.forEach(city => {
+                                    const li = document.createElement('li');
+                                    li.textContent = city;
+                                    li.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-blue-50 hover:text-blue-700';
+                                    li.addEventListener('mousedown', function(e) {
+                                        e.preventDefault();
+                                        document.getElementById('web_kabupaten').value = city;
+                                        hideWebSuggestions();
+                                        updateWebConsolidatedLocation();
+                                    });
+                                    suggestionsEl.appendChild(li);
+                                });
+                                suggestionsEl.classList.remove('hidden');
+                            }
+                        });
 
                         function updateWebConsolidatedLocation() {
                             const prov = document.getElementById('web_provinsi').value;
@@ -1003,21 +1030,14 @@
                                         }
                                         provSelect.value = provinsi;
 
-                                        // Populate city list with either custom or predefined cities
-                                        const kabSelect = document.getElementById('web_kabupaten');
-                                        kabSelect.innerHTML = '<option value="">Pilih Kota / Kabupaten</option>';
+                                        // Populate city list for autocomplete
+                                        const kabInput = document.getElementById('web_kabupaten');
                                         
-                                        const cities = [...(indonesiaLocations[provinsi] || [])];
-                                        if (kabupaten && !cities.includes(kabupaten)) {
-                                            cities.push(kabupaten);
+                                        webCurrentCities = [...(indonesiaLocations[provinsi] || [])];
+                                        if (kabupaten && !webCurrentCities.includes(kabupaten)) {
+                                            webCurrentCities.push(kabupaten);
                                         }
-                                        cities.forEach(city => {
-                                            const opt = document.createElement('option');
-                                            opt.value = city;
-                                            opt.textContent = city;
-                                            kabSelect.appendChild(opt);
-                                        });
-                                        kabSelect.value = kabupaten;
+                                        kabInput.value = kabupaten;
 
                                         document.getElementById('web_kecamatan').value = kecamatan;
                                         document.getElementById('web_kode_pos').value = kodePos;
@@ -1060,8 +1080,9 @@
                             provSelect.value = 'Jawa Barat';
                             onWebProvinsiChanged();
 
-                            const kabSelect = document.getElementById('web_kabupaten');
-                            kabSelect.value = 'Bandung';
+                            const kabInput = document.getElementById('web_kabupaten');
+                            kabInput.value = 'Kota Bandung';
+                            webCurrentCities = indonesiaLocations['Jawa Barat'] || [];
 
                             document.getElementById('web_kecamatan').value = 'Bojongsoang';
                             document.getElementById('web_kode_pos').value = '40257';
@@ -1751,20 +1772,12 @@
                                 <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Provinsi</label>
                                 <select id="web_provinsi" name="provinsi" onchange="onWebProvinsiChanged()" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-slate-700 text-sm font-semibold" required>
                                     <option value="">Pilih Provinsi</option>
-                                    <option value="DKI Jakarta">DKI Jakarta</option>
-                                    <option value="Jawa Barat">Jawa Barat</option>
-                                    <option value="Jawa Tengah">Jawa Tengah</option>
-                                    <option value="Jawa Timur">Jawa Timur</option>
-                                    <option value="Bali">Bali</option>
-                                    <option value="Sumatera Utara">Sumatera Utara</option>
-                                    <option value="Sulawesi Selatan">Sulawesi Selatan</option>
                                 </select>
                             </div>
-                            <div>
+                            <div class="relative">
                                 <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Kota / Kabupaten</label>
-                                <select id="web_kabupaten" name="kabupaten" onchange="updateWebConsolidatedLocation()" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-slate-700 text-sm font-semibold" required>
-                                    <option value="">Pilih Kota / Kabupaten</option>
-                                </select>
+                                <input type="text" id="web_kabupaten" name="kabupaten" oninput="onWebKabupatenInput()" onchange="updateWebConsolidatedLocation()" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-slate-700 text-sm font-semibold" placeholder="Ketik nama kota / kabupaten..." autocomplete="off" required />
+                                <ul id="web_kabupaten_suggestions" class="absolute z-50 w-full bg-white border border-gray-300 rounded-xl shadow-lg mt-1 max-h-48 overflow-y-auto hidden"></ul>
                             </div>
                         </div>
 
