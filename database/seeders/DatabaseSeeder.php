@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\User::factory()->create([
             'name' => 'Test Donatur',
             'email' => 'donatur@gmail.com',
-            'password' => bcrypt('password'),
+            'password' => 'password',
             'role' => 'donatur',
         ]);
 
