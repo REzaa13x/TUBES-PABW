@@ -153,7 +153,7 @@
             <a href="{{ route('admin.donations.index') }}" class="nav-item {{ request()->routeIs('admin.donations.*') ? 'active' : '' }}">
                 <i class="fas fa-file-invoice-dollar w-5 text-center text-sm mr-3"></i>
                 <span>Verifikasi Donasi</span>
-                @php $pendingCount = \App\Models\DonationTransaction::where('status', 'PENDING_VERIFICATION')->count(); @endphp
+                @php $pendingCount = 0; try { $pendingCount = \App\Models\DonationTransaction::where('status', 'PENDING_VERIFICATION')->count(); } catch (\Exception $e) {} @endphp
                 @if($pendingCount > 0)
                     <span class="ml-auto bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center shadow-sm">{{ $pendingCount }}</span>
                 @endif
@@ -193,7 +193,7 @@
             <a href="{{ route('admin.notifications.index') }}" class="nav-item {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
                 <i class="fas fa-bell w-5 text-center text-sm mr-3"></i>
                 <span>Notifikasi</span>
-                @php $unreadAdminNotif = \App\Models\AdminNotification::where('is_read', false)->count(); @endphp
+                @php $unreadAdminNotif = 0; try { $unreadAdminNotif = \App\Models\AdminNotification::where('is_read', false)->count(); } catch (\Exception $e) {} @endphp
                 @if($unreadAdminNotif > 0)
                     <span class="ml-auto bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center shadow-sm animate-pulse">{{ $unreadAdminNotif }}</span>
                 @endif
