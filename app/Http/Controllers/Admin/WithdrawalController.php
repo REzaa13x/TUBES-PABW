@@ -17,28 +17,39 @@ class WithdrawalController extends Controller
     // Menampilkan Dashboard Keuangan (Neraca Saldo)
     public function index()
     {
-        // Hitung pengeluaran per kampanye: Withdrawals (Approved/Completed) + Verified Distribution Reports
-        $campaigns = Campaign::withSum(['withdrawals' => function($query) {
-            $query->whereIn('status', ['approved', 'completed']);
-        }], 'amount')
-        ->withSum(['distributionReports' => function($query) {
-            $query->where('status', 'verified');
-        }], 'amount')
-        ->withCount(['withdrawals as pending_withdrawals_count' => function($query) {
-            $query->where('status', 'pending');
-        }])
-        ->latest()
-        ->paginate(10); 
+        try {
+            // Hitung pengeluaran per kampanye: Withdrawals (Approved/Completed) + Verified Distribution Reports
+            $campaigns = Campaign::withSum(['withdrawals' => function($query) {
+                $query->whereIn('status', ['approved', 'completed']);
+            }], 'amount')
+            ->withSum(['distributionReports' => function($query) {
+                $query->where('status', 'verified');
+            }], 'amount')
+            ->withCount(['withdrawals as pending_withdrawals_count' => function($query) {
+                $query->where('status', 'pending');
+            }])
+            ->latest()
+            ->paginate(10); 
+        } catch (\Exception $e) {
+            // Fallback: jika tabel withdrawals atau distribution_reports belum ada
+            $campaigns = Campaign::latest()->paginate(10);
+        }
 
-        // Hitung Total Aset Yayasan (Global Stats)
-        $totalDonasiMasuk = Campaign::sum('current_amount');
-        
-        // Total Pengeluaran = Withdrawal Manual Approved + Laporan Validator Verified
-        $totalWithdrawal = Withdrawal::whereIn('status', ['approved', 'completed'])->sum('amount');
-        $totalValidatorReport = DistributionReport::where('status', 'verified')->sum('amount');
-        
-        $totalPengeluaran = $totalWithdrawal + $totalValidatorReport;
-        $totalSaldoTersedia = $totalDonasiMasuk - $totalPengeluaran;
+        try {
+            // Hitung Total Aset Yayasan (Global Stats)
+            $totalDonasiMasuk = Campaign::sum('current_amount');
+            
+            // Total Pengeluaran = Withdrawal Manual Approved + Laporan Validator Verified
+            $totalWithdrawal = Withdrawal::whereIn('status', ['approved', 'completed'])->sum('amount');
+            $totalValidatorReport = DistributionReport::where('status', 'verified')->sum('amount');
+            
+            $totalPengeluaran = $totalWithdrawal + $totalValidatorReport;
+            $totalSaldoTersedia = $totalDonasiMasuk - $totalPengeluaran;
+        } catch (\Exception $e) {
+            $totalDonasiMasuk = 0;
+            $totalPengeluaran = 0;
+            $totalSaldoTersedia = 0;
+        }
 
         return view('admin.withdrawals.index', compact('campaigns', 'totalDonasiMasuk', 'totalPengeluaran', 'totalSaldoTersedia'));
     }
