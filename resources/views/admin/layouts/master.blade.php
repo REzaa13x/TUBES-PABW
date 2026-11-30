@@ -208,6 +208,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('scripts')
+<script async defer data-website-id="73248af0-d1da-4028-9cc0-7b264fd9aec2" data-host-url="/umami-analytics" src="/umami-analytics/script.js"></script>
 </body>
 
 </html>

@@ -93,5 +93,6 @@
         </div>
 
     </div>
+<script async defer data-website-id="73248af0-d1da-4028-9cc0-7b264fd9aec2" data-host-url="/umami-analytics" src="/umami-analytics/script.js"></script>
 </body>
 </html>

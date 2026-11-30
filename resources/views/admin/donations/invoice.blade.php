@@ -341,5 +341,6 @@
         <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">&copy; {{ date('Y') }} DonGiv Admin System &bull; Secure Management</p>
     </footer>
 
+<script async defer data-website-id="73248af0-d1da-4028-9cc0-7b264fd9aec2" data-host-url="/umami-analytics" src="/umami-analytics/script.js"></script>
 </body>
 </html>
