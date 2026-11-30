@@ -17,7 +17,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Force file-based session, cache, and sync queue to avoid
+        // "database table not found" errors on hosting where .env
+        // may still contain SESSION_DRIVER=database etc.
+        config([
+            'session.driver'   => 'file',
+            'cache.default'    => 'file',
+            'queue.default'    => 'sync',
+        ]);
     }
 
     /**

@@ -10,6 +10,13 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
     require $maintenance;
 }
 
+// Auto-clear config cache after deployment so new config values take effect.
+// This deletes the cached config file once, then it stays gone.
+$cachedConfig = __DIR__.'/../bootstrap/cache/config.php';
+if (file_exists($cachedConfig)) {
+    @unlink($cachedConfig);
+}
+
 // Register the Composer autoloader...
 require __DIR__.'/../vendor/autoload.php';
 
