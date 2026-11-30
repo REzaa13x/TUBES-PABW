@@ -36,7 +36,7 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'password' => $request->password,
             'role' => $request->input('role', 'user'), // Role selected by user (donatur/validator)
             'coins' => 0, // Default coins for new users
             'photo' => $photoPath,
