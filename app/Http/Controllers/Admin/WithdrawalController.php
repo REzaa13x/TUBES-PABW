@@ -125,18 +125,22 @@ class WithdrawalController extends Controller
             'admin_note' => 'Pengajuan penggunaan dana diajukan Admin. Menunggu verifikasi nota dan ACC dari Validator.',
         ]);
 
-        // Buat notifikasi admin
-        AdminNotification::create([
-            'title' => '⏳ Pengajuan Penarikan Dana Menunggu ACC',
-            'message' => 'Pengajuan penarikan dana Rp ' . number_format($request->amount, 0, ',', '.') . ' (' . $finalCategory . ') untuk "' . $campaign->title . '" sedang menunggu persetujuan (ACC) dari validator.',
-            'category' => 'keuangan',
-            'priority' => 'high',
-            'icon' => '⏳',
-            'action_label' => 'Buka Buku Kas',
-            'action_url' => route('admin.withdrawals.history', $campaign->id),
-            'related_campaign_id' => $campaign->id,
-            'is_read' => false,
-        ]);
+        // Buat notifikasi admin (jangan sampai gagal notifikasi membatalkan pengajuan)
+        try {
+            AdminNotification::create([
+                'title' => '⏳ Pengajuan Penarikan Dana Menunggu ACC',
+                'message' => 'Pengajuan penarikan dana Rp ' . number_format($request->amount, 0, ',', '.') . ' (' . $finalCategory . ') untuk "' . $campaign->title . '" sedang menunggu persetujuan (ACC) dari validator.',
+                'category' => 'keuangan',
+                'priority' => 'high',
+                'icon' => '⏳',
+                'action_label' => 'Buka Buku Kas',
+                'action_url' => route('admin.withdrawals.history', $campaign->id),
+                'related_campaign_id' => $campaign->id,
+                'is_read' => false,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('AdminNotification gagal dibuat saat store withdrawal: ' . $e->getMessage());
+        }
 
         return back()->with('success', 'Pengajuan penarikan dana sebesar Rp ' . number_format($request->amount, 0, ',', '.') . ' berhasil diajukan! Penarikan harus di-ACC oleh validator terlebih dahulu sebelum tercatat di riwayat keluar.');
     }
@@ -321,17 +325,21 @@ class WithdrawalController extends Controller
         $campaign->save();
 
         // Catat Notifikasi Sistem
-        AdminNotification::create([
-            'title' => 'Laporan Akhir Dikirim ke Validator',
-            'message' => 'Rekapan akhir kas & bukti transaksi untuk kampanye "' . $campaign->title . '" berhasil dikirim ke ' . ($campaign->validator_name ?: 'Validator') . '.',
-            'category' => 'laporan',
-            'priority' => 'high',
-            'icon' => '📊',
-            'action_label' => 'Lihat Buku Kas',
-            'action_url' => route('admin.withdrawals.history', $campaign->id),
-            'related_campaign_id' => $campaign->id,
-            'is_read' => false,
-        ]);
+        try {
+            AdminNotification::create([
+                'title' => 'Laporan Akhir Dikirim ke Validator',
+                'message' => 'Rekapan akhir kas & bukti transaksi untuk kampanye "' . $campaign->title . '" berhasil dikirim ke ' . ($campaign->validator_name ?: 'Validator') . '.',
+                'category' => 'laporan',
+                'priority' => 'high',
+                'icon' => '📊',
+                'action_label' => 'Lihat Buku Kas',
+                'action_url' => route('admin.withdrawals.history', $campaign->id),
+                'related_campaign_id' => $campaign->id,
+                'is_read' => false,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('AdminNotification gagal dibuat saat sendFinalReport: ' . $e->getMessage());
+        }
 
         // Hitung Keuangan untuk format Pesan WhatsApp
         $totalIn = number_format($campaign->current_amount, 0, ',', '.');

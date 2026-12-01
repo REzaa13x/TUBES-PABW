@@ -320,17 +320,21 @@ class ValidatorDistributionController extends Controller
         ]);
 
         // Buat notifikasi untuk Admin
-        AdminNotification::create([
-            'title' => '✅ Penarikan Dana Di-ACC Validator',
-            'message' => 'Penarikan dana Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' (' . ($withdrawal->account_number ?: 'Biaya') . ') untuk "' . $campaign->title . '" telah di-ACC oleh validator dan kini resmi tercatat di riwayat keluar.',
-            'category' => 'keuangan',
-            'priority' => 'high',
-            'icon' => '✅',
-            'action_label' => 'Buka Buku Kas',
-            'action_url' => route('admin.withdrawals.history', $campaign->id),
-            'related_campaign_id' => $campaign->id,
-            'is_read' => false,
-        ]);
+        try {
+            AdminNotification::create([
+                'title' => '✅ Penarikan Dana Di-ACC Validator',
+                'message' => 'Penarikan dana Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' (' . ($withdrawal->account_number ?: 'Biaya') . ') untuk "' . $campaign->title . '" telah di-ACC oleh validator dan kini resmi tercatat di riwayat keluar.',
+                'category' => 'keuangan',
+                'priority' => 'high',
+                'icon' => '✅',
+                'action_label' => 'Buka Buku Kas',
+                'action_url' => route('admin.withdrawals.history', $campaign->id),
+                'related_campaign_id' => $campaign->id,
+                'is_read' => false,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('AdminNotification gagal dibuat saat approveWithdrawal: ' . $e->getMessage());
+        }
 
         return back()->with('success', 'Penarikan dana sebesar Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' berhasil di-ACC! Riwayat keluar sekarang resmi tercatat di penyaluran dana.');
     }
@@ -356,17 +360,21 @@ class ValidatorDistributionController extends Controller
         ]);
 
         // Buat notifikasi untuk Admin
-        AdminNotification::create([
-            'title' => '❌ Penarikan Dana Ditolak Validator',
-            'message' => 'Penarikan dana Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' untuk "' . $campaign->title . '" ditolak oleh validator. Alasan: ' . $reason,
-            'category' => 'keuangan',
-            'priority' => 'high',
-            'icon' => '❌',
-            'action_label' => 'Buka Kas Kampanye',
-            'action_url' => route('admin.withdrawals.history', $campaign->id),
-            'related_campaign_id' => $campaign->id,
-            'is_read' => false,
-        ]);
+        try {
+            AdminNotification::create([
+                'title' => '❌ Penarikan Dana Ditolak Validator',
+                'message' => 'Penarikan dana Rp ' . number_format($withdrawal->amount, 0, ',', '.') . ' untuk "' . $campaign->title . '" ditolak oleh validator. Alasan: ' . $reason,
+                'category' => 'keuangan',
+                'priority' => 'high',
+                'icon' => '❌',
+                'action_label' => 'Buka Kas Kampanye',
+                'action_url' => route('admin.withdrawals.history', $campaign->id),
+                'related_campaign_id' => $campaign->id,
+                'is_read' => false,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('AdminNotification gagal dibuat saat rejectWithdrawal: ' . $e->getMessage());
+        }
 
         return back()->with('success', 'Pengajuan penarikan dana berhasil ditolak.');
     }
