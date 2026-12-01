@@ -13,6 +13,12 @@ class DistributionController extends Controller
 {
     public function index(Request $request)
     {
+        try {
+            DistributionReport::syncMissingWithdrawals();
+        } catch (\Throwable $e) {
+            \Log::warning('syncMissingWithdrawals failed: ' . $e->getMessage());
+        }
+
         $query = DistributionReport::with('campaign')->latest();
 
         if ($request->filled('campaign_id')) {
@@ -158,9 +164,11 @@ class DistributionController extends Controller
         if ($request->status === 'verified') {
             $usedManual = $campaign->withdrawals()
                 ->whereIn('status', ['approved', 'completed'])
+                ->when($report->withdrawal_id, fn ($q) => $q->where('id', '!=', $report->withdrawal_id))
                 ->sum('amount'); 
             
             $usedValidator = $campaign->distributionReports()
+                ->standalone()
                 ->where('status', 'verified')
                 ->where('id', '!=', $report->id)
                 ->sum('amount');
@@ -176,6 +184,14 @@ class DistributionController extends Controller
             'status' => $request->status,
             'admin_note' => $request->admin_note,
         ]);
+
+        if ($report->withdrawal_id && $report->withdrawal) {
+            $report->withdrawal->update([
+                'status' => $request->status === 'verified' ? 'approved' : 'rejected',
+                'transferred_at' => $request->status === 'verified' ? ($report->withdrawal->transferred_at ?? now()) : null,
+                'admin_note' => $request->admin_note ?: $report->withdrawal->admin_note,
+            ]);
+        }
 
         if ($request->status === 'verified') {
             try {

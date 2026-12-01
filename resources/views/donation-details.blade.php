@@ -164,7 +164,7 @@
                                 <h4 class="font-bold text-slate-800">Penyaluran Dana</h4>
                                 <p class="text-slate-600 text-sm leading-relaxed mt-1">
                                     100% donasi Anda (setelah biaya operasional platform) akan langsung digunakan untuk implementasi program.
-                                    @if(isset($withdrawals) && $withdrawals->count() > 0)
+                                    @if(($totalDistributed ?? 0) > 0)
                                         Sudah disalurkan: <span class="font-bold text-green-600">Rp {{ number_format($totalDistributed ?? 0, 0, ',', '.') }}</span>
                                         dari total <span class="font-bold">Rp {{ number_format($totalDonated ?? 0, 0, ',', '.') }}</span>
                                     @else
@@ -176,7 +176,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                <div id="penyaluran-dana" class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
                     <h3 class="text-xl font-bold text-slate-800 mb-8 flex items-center gap-2">
                         <i class="fas fa-history text-blue-500"></i> Kabar Terbaru
                     </h3>
@@ -205,32 +205,52 @@
 
                         <!-- Distribution Timeline -->
                         <div class="relative border-l-2 border-slate-100 ml-3 space-y-6 pl-8 pb-2">
-                            @if(isset($withdrawals) && $withdrawals->count() > 0)
-                                @foreach($withdrawals as $withdrawal)
+                            @php
+                                $historyItems = isset($distributionHistory) ? $distributionHistory : ($withdrawals ?? collect());
+                            @endphp
+                            @if($historyItems->count() > 0)
+                                @foreach($historyItems as $distItem)
                                 <div class="relative group">
                                     <div class="absolute -left-[41px] bg-green-100 border-4 border-white w-6 h-6 rounded-full flex items-center justify-center group-hover:bg-green-600 transition-colors">
                                         <div class="w-2 h-2 bg-green-600 rounded-full group-hover:bg-white"></div>
                                     </div>
                                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-2">
-                                            <h4 class="font-bold text-slate-800">Penyaluran Dana: {{ $withdrawal->bank_name ?? 'Transfer Bank' }}</h4>
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                            <h4 class="font-bold text-slate-800">
+                                                {{ $distItem->title ?? ('Penyaluran Dana: ' . ($distItem->account_number ?? $distItem->bank_name ?? 'Program')) }}
+                                            </h4>
                                             <span class="text-xs font-semibold text-slate-500 bg-white px-2 py-1 rounded border border-slate-200">
-                                                {{ $withdrawal->transferred_at ? $withdrawal->transferred_at->format('d M Y') : $withdrawal->created_at->format('d M Y') }}
+                                                {{ ($distItem->date ?? $distItem->transferred_at ?? $distItem->created_at)->format('d M Y') }}
                                             </span>
                                         </div>
-                                        <div class="text-sm text-green-600 font-bold mb-1">Rp {{ number_format($withdrawal->amount, 0, ',', '.') }}</div>
+                                        <div class="text-sm text-green-600 font-bold mb-1">Rp {{ number_format($distItem->amount, 0, ',', '.') }}</div>
+                                        @if(!empty($distItem->subtitle))
+                                            <p class="text-slate-700 text-sm font-medium mb-1">{{ $distItem->subtitle }}</p>
+                                        @endif
                                         <p class="text-slate-600 text-sm">
-                                            @if($withdrawal->admin_note)
-                                                {{ $withdrawal->admin_note }}
+                                            @if(!empty($distItem->note))
+                                                {{ $distItem->note }}
+                                            @elseif(!empty($distItem->admin_note))
+                                                {{ $distItem->admin_note }}
                                             @else
-                                                Dana sebesar Rp {{ number_format($withdrawal->amount, 0, ',', '.') }} telah disalurkan untuk kebutuhan {{ $campaign->title ?? 'program ini' }}.
+                                                Dana sebesar Rp {{ number_format($distItem->amount, 0, ',', '.') }} telah disalurkan untuk kebutuhan {{ $campaign->title ?? 'program ini' }}.
                                             @endif
                                         </p>
-                                        @if($withdrawal->status !== 'completed')
-                                            <span class="inline-block mt-2 px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-full">
-                                                Status: {{ ucfirst($withdrawal->status) }}
+                                        <div class="mt-2 flex flex-wrap items-center gap-2">
+                                            <span class="inline-block px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full">
+                                                <i class="fas fa-check-circle mr-1"></i> {{ $distItem->status ?? 'Terverifikasi' }}
                                             </span>
-                                        @endif
+                                            @if(!empty($distItem->invoice_number))
+                                                <span class="inline-block px-2 py-0.5 text-xs font-mono bg-blue-50 text-blue-700 rounded border border-blue-100">
+                                                    Nota: {{ $distItem->invoice_number }}
+                                                </span>
+                                            @endif
+                                            @if(!empty($distItem->proof_url))
+                                                <a href="{{ $distItem->proof_url }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">
+                                                    <i class="fas fa-receipt"></i> Lihat Bukti Penyaluran
+                                                </a>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
                                 @endforeach
@@ -372,10 +392,13 @@
                                 </div>
                             </div>
 
-                            @if(isset($withdrawals) && $withdrawals->count() > 0)
+                            @php
+                                $historyCount = isset($distributionHistory) ? $distributionHistory->count() : (isset($withdrawals) ? $withdrawals->count() : 0);
+                            @endphp
+                            @if($historyCount > 0)
                                 <div class="text-xs text-slate-500">
                                     <i class="fas fa-check-circle text-green-500"></i>
-                                    {{ $withdrawals->count() }} kali penyaluran telah dilakukan
+                                    {{ $historyCount }} kali penyaluran telah dilakukan
                                 </div>
                             @else
                                 <div class="text-xs text-slate-500">

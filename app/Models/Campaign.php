@@ -169,4 +169,58 @@ class Campaign extends Model
 
         return $total;
     }
+
+    /**
+     * Build unified public distribution history & totals from approved withdrawals
+     * and verified standalone distribution reports (avoiding double counting).
+     */
+    public function getPublicDistributionSummary(): array
+    {
+        $withdrawals = $this->withdrawals()
+            ->whereIn('status', ['approved', 'completed'])
+            ->with('user')
+            ->latest()
+            ->get();
+
+        $standaloneReports = $this->distributionReports()
+            ->standalone()
+            ->where('status', 'verified')
+            ->latest()
+            ->get();
+
+        $withdrawalLogs = $withdrawals->map(function ($w) {
+            return (object) [
+                'source' => 'withdrawal',
+                'title' => $w->account_number ?: ($w->bank_name ?: 'Penyaluran Dana'),
+                'subtitle' => $w->account_holder_name ?: null,
+                'amount' => (float) $w->amount,
+                'note' => $w->admin_note ?: ($w->receipt_detail ?: null),
+                'invoice_number' => $w->invoice_number,
+                'proof_url' => $w->proof_url,
+                'date' => $w->transferred_at ?? $w->updated_at ?? $w->created_at,
+                'status' => $w->status === 'completed' ? 'Selesai' : 'Terverifikasi',
+            ];
+        });
+
+        $reportLogs = $standaloneReports->map(function ($r) {
+            return (object) [
+                'source' => 'distribution_report',
+                'title' => $r->recipient ? ('Penyaluran: ' . $r->recipient) : 'Penyaluran Program',
+                'subtitle' => $r->description,
+                'amount' => (float) $r->amount,
+                'note' => $r->admin_note ?: $r->description,
+                'invoice_number' => null,
+                'proof_url' => $r->getRawOriginal('proof_image') ? $r->proof_image : null,
+                'date' => $r->created_at,
+                'status' => 'Terverifikasi',
+            ];
+        });
+
+        $distributionHistory = $withdrawalLogs->concat($reportLogs)->sortByDesc('date')->values();
+        $totalDistributed = (float) $withdrawals->sum('amount') + (float) $standaloneReports->sum('amount');
+        $totalDonated = (float) ($this->current_amount ?? 0);
+        $remainingFunds = max(0, $totalDonated - $totalDistributed);
+
+        return compact('withdrawals', 'distributionHistory', 'totalDistributed', 'totalDonated', 'remainingFunds');
+    }
 }

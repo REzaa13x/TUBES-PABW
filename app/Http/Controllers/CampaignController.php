@@ -98,19 +98,13 @@ class CampaignController extends Controller
         $today = \Carbon\Carbon::today();
         $sisaHari = max(0, $today->diffInDays($endDate, false));
 
-        // Get withdrawal information (fund distribution) - Hanya yang sudah disetujui (ACC)
-        $withdrawals = $campaign->withdrawals()
-            ->whereIn('status', ['approved', 'completed'])
-            ->with('user')
-            ->latest()
-            ->get();
-        $totalDistributed = $campaign->withdrawals()
-            ->whereIn('status', ['approved', 'completed'])
-            ->sum('amount');
-        $totalDonated = $campaign->current_amount ?? 0;
-        $remainingFunds = max(0, $totalDonated - $totalDistributed);
+        // Get unified fund distribution summary (approved withdrawals + verified standalone reports)
+        $summary = $campaign->getPublicDistributionSummary();
 
-        return view('donation-details', compact('campaign', 'donaturCount', 'sisaHari', 'withdrawals', 'totalDistributed', 'totalDonated', 'remainingFunds'));
+        return view('donation-details', array_merge(
+            compact('campaign', 'donaturCount', 'sisaHari'),
+            $summary
+        ));
     }
 
     // API method to get all campaigns

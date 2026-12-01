@@ -23,7 +23,7 @@ class WithdrawalController extends Controller
                 $query->whereIn('status', ['approved', 'completed']);
             }], 'amount')
             ->withSum(['distributionReports' => function($query) {
-                $query->where('status', 'verified');
+                $query->standalone()->where('status', 'verified');
             }], 'amount')
             ->withCount(['withdrawals as pending_withdrawals_count' => function($query) {
                 $query->where('status', 'pending');
@@ -39,9 +39,9 @@ class WithdrawalController extends Controller
             // Hitung Total Aset Yayasan (Global Stats)
             $totalDonasiMasuk = Campaign::sum('current_amount');
             
-            // Total Pengeluaran = Withdrawal Manual Approved + Laporan Validator Verified
+            // Total Pengeluaran = Withdrawal Manual Approved + Laporan Validator Verified (standalone)
             $totalWithdrawal = Withdrawal::whereIn('status', ['approved', 'completed'])->sum('amount');
-            $totalValidatorReport = DistributionReport::where('status', 'verified')->sum('amount');
+            $totalValidatorReport = DistributionReport::standalone()->where('status', 'verified')->sum('amount');
             
             $totalPengeluaran = $totalWithdrawal + $totalValidatorReport;
             $totalSaldoTersedia = $totalDonasiMasuk - $totalPengeluaran;
@@ -80,6 +80,7 @@ class WithdrawalController extends Controller
             ->sum('amount'); 
         
         $usedValidator = $campaign->distributionReports()
+            ->standalone()
             ->where('status', 'verified')
             ->sum('amount');
 
@@ -125,6 +126,13 @@ class WithdrawalController extends Controller
             'admin_note' => 'Pengajuan penggunaan dana diajukan Admin. Menunggu verifikasi nota dan ACC dari Validator.',
         ]);
 
+        // Otomatis buatkan entri di halaman Laporan Penyaluran (status pending hingga di-ACC validator)
+        try {
+            DistributionReport::syncFromWithdrawal($withdrawal);
+        } catch (\Throwable $e) {
+            \Log::warning('Auto-sync DistributionReport gagal saat store withdrawal: ' . $e->getMessage());
+        }
+
         // Buat notifikasi admin (jangan sampai gagal notifikasi membatalkan pengajuan)
         try {
             AdminNotification::create([
@@ -155,7 +163,7 @@ class WithdrawalController extends Controller
                     $query->whereIn('status', ['approved', 'completed'])->latest();
                 },
                 'distributionReports' => function($query) {
-                    $query->where('status', 'verified')->latest();
+                    $query->standalone()->where('status', 'verified')->latest();
                 },
                 'donationTransactions' => function($query) {
                     $query->where('status', 'VERIFIED')->latest();
@@ -344,7 +352,7 @@ class WithdrawalController extends Controller
         // Hitung Keuangan untuk format Pesan WhatsApp
         $totalIn = number_format($campaign->current_amount, 0, ',', '.');
         $usedManual = $campaign->withdrawals()->whereIn('status', ['approved', 'completed'])->sum('amount');
-        $usedVal = $campaign->distributionReports()->where('status', 'verified')->sum('amount');
+        $usedVal = $campaign->distributionReports()->standalone()->where('status', 'verified')->sum('amount');
         $totalOut = number_format($usedManual + $usedVal, 0, ',', '.');
         $balance = number_format(max(0, $campaign->current_amount - ($usedManual + $usedVal)), 0, ',', '.');
 
@@ -383,6 +391,7 @@ class WithdrawalController extends Controller
         }
 
         $amount = $withdrawal->amount;
+        DistributionReport::where('withdrawal_id', $withdrawal->id)->delete();
         $withdrawal->delete();
 
         return back()->with('success', 'Pengajuan penarikan dana sebesar Rp ' . number_format($amount, 0, ',', '.') . ' berhasil dibatalkan.');

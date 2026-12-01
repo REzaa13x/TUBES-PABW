@@ -56,4 +56,10 @@ class Withdrawal extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // Laporan penyaluran yang otomatis dibuat dari penarikan ini
+    public function distributionReport()
+    {
+        return $this->hasOne(DistributionReport::class, 'withdrawal_id');
+    }
 }

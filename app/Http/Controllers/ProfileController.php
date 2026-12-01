@@ -61,6 +61,27 @@ class ProfileController extends Controller
         // Sort by created_at descending
         $allDonations = $allDonations->sortByDesc('created_at')->values();
 
+        // Ringkasan riwayat penyaluran per kampanye untuk ditampilkan di Riwayat Donasi donatur
+        $campaignDistributionSummaries = [];
+        try {
+            $uniqueCampaigns = $allDonations
+                ->pluck('campaign')
+                ->filter()
+                ->unique('id');
+
+            foreach ($uniqueCampaigns as $camp) {
+                $summary = $camp->getPublicDistributionSummary();
+                $campaignDistributionSummaries[$camp->id] = [
+                    'total_distributed' => $summary['totalDistributed'],
+                    'count' => $summary['distributionHistory']->count(),
+                    'recent' => $summary['distributionHistory']->take(3),
+                    'detail_url' => route('donations.details', $camp->slug) . '#penyaluran-dana',
+                ];
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Failed loading campaign distribution summaries: ' . $e->getMessage());
+        }
+
         // Pagination instances for compatibility
         $donations = \App\Models\Donation::where('user_id', $user->id)->latest()->paginate(5, ['*'], 'donations_page');
         $donationTransactions = \App\Models\DonationTransaction::where('user_id', $user->id)->with(['campaign'])->latest()->paginate(5, ['*'], 'donation_transactions_page');
@@ -155,7 +176,8 @@ class ProfileController extends Controller
             'myCampaigns', // <-- Variable ini sekarang sudah ada isinya
             'selectedPreferences',
             'autoDiscoveredPreferences',
-            'certificates'
+            'certificates',
+            'campaignDistributionSummaries'
         ));
     }
 

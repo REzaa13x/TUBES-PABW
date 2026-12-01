@@ -144,7 +144,7 @@ class ValidatorPortalController extends Controller
         if ($withdrawal->status !== 'pending') return response()->json(['message' => 'Penarikan sudah diproses'], 400);
 
         $usedManual = $campaign->withdrawals()->whereIn('status', ['approved', 'completed'])->sum('amount');
-        $usedValidator = $campaign->distributionReports()->where('status', 'verified')->sum('amount');
+        $usedValidator = $campaign->distributionReports()->standalone()->where('status', 'verified')->sum('amount');
         $actualBalance = $campaign->current_amount - ($usedManual + $usedValidator);
 
         if ($withdrawal->amount > $actualBalance) {
@@ -158,6 +158,12 @@ class ValidatorPortalController extends Controller
             'transferred_at' => now(),
             'admin_note' => ($withdrawal->admin_note ? $withdrawal->admin_note . ' | ' : '') . 'Disetujui (ACC) oleh ' . $validatorName . ' pada ' . now()->format('d M Y, H:i') . ' WIB.',
         ]);
+
+        try {
+            DistributionReport::syncFromWithdrawal($withdrawal->fresh());
+        } catch (\Throwable $e) {
+            \Log::warning('API approveWithdrawal sync DistributionReport failed: ' . $e->getMessage());
+        }
 
         return response()->json([
             'status' => 'success',
@@ -185,6 +191,12 @@ class ValidatorPortalController extends Controller
             'status' => 'rejected',
             'admin_note' => ($withdrawal->admin_note ? $withdrawal->admin_note . ' | ' : '') . 'Ditolak oleh ' . $validatorName . ': ' . $reason,
         ]);
+
+        try {
+            DistributionReport::syncFromWithdrawal($withdrawal->fresh());
+        } catch (\Throwable $e) {
+            \Log::warning('API rejectWithdrawal sync DistributionReport failed: ' . $e->getMessage());
+        }
 
         return response()->json([
             'status' => 'success',

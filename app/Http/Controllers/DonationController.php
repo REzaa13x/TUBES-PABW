@@ -16,6 +16,13 @@ class DonationController extends Controller
         $campaign = null;
         $donaturCount = 0;
         $sisaHari = 0;
+        $summary = [
+            'withdrawals' => collect(),
+            'distributionHistory' => collect(),
+            'totalDistributed' => 0,
+            'totalDonated' => 0,
+            'remainingFunds' => 0,
+        ];
 
         // If a campaign ID is provided, try to fetch the campaign details
         if ($campaignId) {
@@ -29,11 +36,16 @@ class DonationController extends Controller
 
                 // Hitung sisa hari dari tanggal akhir kampanye
                 $endDate = \Carbon\Carbon::parse($campaign->end_date);
-                $sisaHari = $endDate->diffInDays() > 0 ? $endDate->diffInDays() : 0;
+                $sisaHari = max(0, \Carbon\Carbon::today()->diffInDays($endDate, false));
+
+                $summary = $campaign->getPublicDistributionSummary();
             }
         }
 
-        return view('donation-details', compact('campaign', 'donaturCount', 'sisaHari'));
+        return view('donation-details', array_merge(
+            compact('campaign', 'donaturCount', 'sisaHari'),
+            $summary
+        ));
     }
 
     public function detail($campaignId = null)

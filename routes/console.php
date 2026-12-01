@@ -88,6 +88,14 @@ Artisan::command('db:fix-withdrawals', function () {
         }
     });
 
+    if (\Illuminate\Support\Facades\Schema::hasTable('distribution_reports')) {
+        \App\Models\DistributionReport::ensureWithdrawalIdColumn();
+        $synced = \App\Models\DistributionReport::syncMissingWithdrawals();
+        if ($synced > 0) {
+            $this->line("+ Synced {$synced} withdrawal(s) into distribution_reports");
+        }
+    }
+
     $this->info('Done! Current columns:');
     $this->line('withdrawals: ' . implode(',', \Illuminate\Support\Facades\Schema::getColumnListing('withdrawals')));
     $this->line('campaigns has final_report_status: ' . (\Illuminate\Support\Facades\Schema::hasColumn('campaigns', 'final_report_status') ? 'YES' : 'NO'));

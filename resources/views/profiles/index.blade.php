@@ -1253,6 +1253,47 @@
                                             </div>
                                         </div>
 
+                                        {{-- Riwayat Penyaluran Dana Kampanye --}}
+                                        @php
+                                            $campId = $item['campaign']->id ?? null;
+                                            $distSummary = $campId && isset($campaignDistributionSummaries[$campId]) ? $campaignDistributionSummaries[$campId] : null;
+                                        @endphp
+                                        @if($distSummary)
+                                            <div class="mt-4 p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                                    <span class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                                                        <i class="fas fa-hand-holding-heart text-emerald-600"></i>
+                                                        Riwayat Penyaluran Kampanye
+                                                    </span>
+                                                    <span class="text-[11px] font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">
+                                                        @if($distSummary['count'] > 0)
+                                                            Tersalurkan Rp {{ number_format($distSummary['total_distributed'], 0, ',', '.') }} ({{ $distSummary['count'] }}x)
+                                                        @else
+                                                            Belum ada penyaluran
+                                                        @endif
+                                                    </span>
+                                                </div>
+                                                @if($distSummary['count'] > 0)
+                                                    <div class="space-y-1.5 mt-2">
+                                                        @foreach($distSummary['recent'] as $distItem)
+                                                            <div class="flex items-center justify-between gap-2 text-xs bg-white/80 px-2.5 py-1.5 rounded-lg border border-emerald-100/80">
+                                                                <div class="min-w-0">
+                                                                    <span class="font-semibold text-slate-700 truncate block">{{ $distItem->title }}</span>
+                                                                    <span class="text-[10px] text-slate-400">{{ $distItem->date->format('d M Y') }}</span>
+                                                                </div>
+                                                                <span class="font-bold text-emerald-700 whitespace-nowrap">Rp {{ number_format($distItem->amount, 0, ',', '.') }}</span>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                    <div class="mt-2 text-right">
+                                                        <a href="{{ $distSummary['detail_url'] }}" class="text-[11px] font-bold text-blue-600 hover:underline">
+                                                            Lihat Laporan Penyaluran Lengkap <i class="fas fa-arrow-right ml-0.5"></i>
+                                                        </a>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @endif
+
                                         {{-- Baris Tombol Aksi (Simpel & Elegan) --}}
                                         <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
                                             {{-- Form Upload Bukti Transfer jika belum upload --}}

@@ -146,7 +146,12 @@ class ValidatorDistributionController extends Controller
             ->latest()
             ->get();
 
-        $totalPenyaluran = $distributions->where('status', 'verified')->sum('amount');
+        $standaloneDistributions = $campaign->distributionReports()
+            ->standalone()
+            ->where('status', 'verified')
+            ->get();
+
+        $totalPenyaluran = $standaloneDistributions->sum('amount');
         $totalPenarikan = $withdrawals->sum('amount');
         $sisaSaldo = max(0, $campaign->current_amount - ($totalPenyaluran + $totalPenarikan));
 
@@ -293,6 +298,7 @@ class ValidatorDistributionController extends Controller
             ->where('id', '!=', $withdrawal->id)
             ->sum('amount');
         $usedValidator = $campaign->distributionReports()
+            ->standalone()
             ->where('status', 'verified')
             ->sum('amount');
         $actualBalance = $campaign->current_amount - ($usedManual + $usedValidator);
@@ -318,6 +324,13 @@ class ValidatorDistributionController extends Controller
             'validator_checklist' => $checklistData,
             'admin_note' => ($withdrawal->admin_note ? $withdrawal->admin_note . ' | ' : '') . 'Disetujui (ACC) oleh ' . $validatorName . ' pada ' . now()->format('d M Y, H:i') . ' WIB.' . ($request->filled('validator_note') ? ' Catatan: ' . $request->validator_note : ''),
         ]);
+
+        // Otomatis sinkronkan status laporan penyaluran menjadi Terverifikasi
+        try {
+            DistributionReport::syncFromWithdrawal($withdrawal->fresh());
+        } catch (\Throwable $e) {
+            \Log::warning('Auto-sync DistributionReport gagal saat approveWithdrawal: ' . $e->getMessage());
+        }
 
         // Buat notifikasi untuk Admin
         try {
@@ -358,6 +371,12 @@ class ValidatorDistributionController extends Controller
             'status' => 'rejected',
             'admin_note' => ($withdrawal->admin_note ? $withdrawal->admin_note . ' | ' : '') . 'Ditolak oleh ' . $validatorName . ' pada ' . now()->format('d M Y, H:i') . ' WIB. Alasan: ' . $reason,
         ]);
+
+        try {
+            DistributionReport::syncFromWithdrawal($withdrawal->fresh());
+        } catch (\Throwable $e) {
+            \Log::warning('Auto-sync DistributionReport gagal saat rejectWithdrawal: ' . $e->getMessage());
+        }
 
         // Buat notifikasi untuk Admin
         try {
