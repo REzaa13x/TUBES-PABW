@@ -8,9 +8,15 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('campaigns', function (Blueprint $table) {
-            $table->decimal('latitude', 10, 7)->nullable();
-            $table->decimal('longitude', 11, 7)->nullable();
-            $table->text('recipient_description')->nullable();
+            if (!Schema::hasColumn('campaigns', 'latitude')) {
+                $table->decimal('latitude', 10, 7)->nullable();
+            }
+            if (!Schema::hasColumn('campaigns', 'longitude')) {
+                $table->decimal('longitude', 11, 7)->nullable();
+            }
+            if (!Schema::hasColumn('campaigns', 'recipient_description')) {
+                $table->text('recipient_description')->nullable();
+            }
         });
     }
 
