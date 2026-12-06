@@ -10,7 +10,7 @@
         </a>
 
         {{-- 2. Desktop Navigation Menu --}}
-        <div class="hidden md:flex items-center gap-1.5 lg:gap-2">
+        <div class="hidden lg:flex items-center gap-2">
             {{-- Nav Links --}}
             <a href="{{ url('/') }}"
                class="px-3.5 py-2 text-sm font-semibold rounded-full transition-all duration-200 {{ request()->is('/') ? 'text-primary font-bold bg-blue-50/80 shadow-xs' : 'text-slate-600 hover:text-primary hover:bg-blue-50/60' }}">
@@ -30,6 +30,11 @@
             <a href="{{ url('/') }}#cara-kerja"
                class="px-3.5 py-2 text-sm font-semibold rounded-full transition-all duration-200 text-slate-600 hover:text-primary hover:bg-blue-50/60">
                 Cara Kerja
+            </a>
+
+            <a href="https://github.com/REzaa13x/Assement-flutter/releases/download/v1.0.0-android/DonGiv-1.0.0.apk"
+               class="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-blue-50 px-2.5 lg:px-3.5 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                <i class="fas fa-download" aria-hidden="true"></i> Unduh Aplikasi
             </a>
 
             {{-- Divider --}}
@@ -288,13 +293,13 @@
         </div>
 
         {{-- 3. Mobile Hamburger Button --}}
-        <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 hover:text-primary hover:bg-blue-50/60 rounded-xl transition-colors focus:outline-none" aria-label="Buka Menu">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 text-slate-600 hover:text-primary hover:bg-blue-50/60 rounded-xl transition-colors focus:outline-none" aria-label="Buka Menu">
             <i class="fas fa-bars text-2xl"></i>
         </button>
     </div>
 
     {{-- 4. Mobile Drawer Menu --}}
-    <div id="mobileMenu" class="hidden md:hidden bg-white/98 backdrop-blur-lg border-b border-slate-100 shadow-xl absolute top-full left-0 w-full z-40 transition-all duration-300">
+    <div id="mobileMenu" class="hidden lg:hidden bg-white/98 backdrop-blur-lg border-b border-slate-100 shadow-xl absolute top-full left-0 w-full z-40 transition-all duration-300">
         <div class="p-4 space-y-1">
             <a href="{{ url('/') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all {{ request()->is('/') ? 'text-primary bg-blue-50 font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                 <i class="fas fa-home w-5 text-center text-slate-400"></i> Beranda
@@ -307,6 +312,11 @@
             </a>
             <a href="{{ url('/') }}#cara-kerja" class="flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all text-slate-600 hover:bg-slate-50">
                 <i class="fas fa-info-circle w-5 text-center text-slate-400"></i> Cara Kerja
+            </a>
+
+            <a href="https://github.com/REzaa13x/Assement-flutter/releases/download/v1.0.0-android/DonGiv-1.0.0.apk"
+               class="flex min-h-[44px] items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                <i class="fas fa-download w-5 text-center" aria-hidden="true"></i> Unduh Aplikasi
             </a>
 
             @auth
