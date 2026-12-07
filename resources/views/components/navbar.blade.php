@@ -32,7 +32,7 @@
                 Cara Kerja
             </a>
 
-            <a href="https://github.com/REzaa13x/Assement-flutter/releases/download/v1.0.0-android/DonGiv-1.0.0.apk"
+            <a href="{{ route('download-app') }}"
                class="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-blue-50 px-2.5 lg:px-3.5 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                 <i class="fas fa-download" aria-hidden="true"></i> Unduh Aplikasi
             </a>
@@ -314,7 +314,7 @@
                 <i class="fas fa-info-circle w-5 text-center text-slate-400"></i> Cara Kerja
             </a>
 
-            <a href="https://github.com/REzaa13x/Assement-flutter/releases/download/v1.0.0-android/DonGiv-1.0.0.apk"
+            <a href="{{ route('download-app') }}"
                class="flex min-h-[44px] items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
                 <i class="fas fa-download w-5 text-center" aria-hidden="true"></i> Unduh Aplikasi
             </a>
