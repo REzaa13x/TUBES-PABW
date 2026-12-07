@@ -50,6 +50,7 @@ use App\Http\Controllers\CertificateController;
 
 // Halaman Utama
 Route::get('/', [Controller::class, 'home'])->name('home');
+Route::view('/download-app', 'download-app')->name('download-app');
 
 // Autentikasi - Updated to use new auth views
 Route::get('/login', function() {

@@ -793,9 +793,9 @@
                 <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                     Temukan kampanye donasi dan kegiatan relawan di aplikasi DonGiv. Masuk dengan akun yang sama seperti di website.
                 </p>
-                <a href="https://github.com/REzaa13x/Assement-flutter/releases/download/v1.0.0-android/DonGiv-1.0.0.apk"
+                <a href="{{ route('download-app') }}"
                    class="mt-7 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 font-bold text-white shadow-lg shadow-blue-500/25 transition-colors hover:from-blue-700 hover:to-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">
-                    <i class="fas fa-download" aria-hidden="true"></i> Unduh APK Android
+                    <i class="fas fa-download" aria-hidden="true"></i> Unduh Aplikasi
                 </a>
                 <p class="mt-3 text-sm font-medium text-slate-600">Versi 1.0.0 · Android 7.0 ke atas</p>
             </div>
