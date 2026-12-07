@@ -42,7 +42,7 @@
                     ] as $screen => $preview)
                         <figure class="relative min-w-0 {{ $preview['frame'] }}">
                             <div class="{{ $preview['width'] }} rounded-[1rem] bg-slate-900 p-1 shadow-[0_12px_26px_-13px_rgba(30,64,175,0.45)] ring-1 ring-slate-700 sm:rounded-[1.6rem] sm:p-1.5">
-                                <img src="{{ asset('images/download-app/'.$screen.'.webp') }}" width="780" height="1688" loading="lazy" decoding="async" alt="Tangkapan layar {{ $preview['label'] }} di aplikasi DonGiv" class="block h-auto w-full rounded-[0.8rem] bg-white sm:rounded-[1.25rem]">
+                                <img src="{{ asset('images/download-app/'.$screen.'.webp') }}" width="720" height="1456" decoding="async" alt="Tangkapan layar {{ $preview['label'] }} di aplikasi DonGiv" class="block h-auto w-full rounded-[0.8rem] bg-white sm:rounded-[1.25rem]">
                             </div>
                             <figcaption class="mt-3 px-1 text-xs font-bold text-slate-700 sm:text-sm">{{ $preview['label'] }}</figcaption>
                         </figure>
