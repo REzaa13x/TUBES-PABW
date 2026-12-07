@@ -781,6 +781,35 @@
         </div>
     </section>
 
+    <section id="unduh-aplikasi" aria-labelledby="judul-unduh-aplikasi" class="relative overflow-hidden border-t border-blue-100 bg-blue-50 py-14 sm:py-20">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-6 md:grid-cols-2 lg:gap-20 lg:px-8">
+            <div class="max-w-xl">
+                <p class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-blue-700 ring-1 ring-blue-100">
+                    <i class="fab fa-android" aria-hidden="true"></i> DonGiv untuk Android
+                </p>
+                <h2 id="judul-unduh-aplikasi" class="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+                    Donasi dan jadi relawan dari HP
+                </h2>
+                <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+                    Temukan kampanye donasi dan kegiatan relawan di aplikasi DonGiv. Masuk dengan akun yang sama seperti di website.
+                </p>
+                <a href="https://github.com/REzaa13x/Assement-flutter/releases/download/v1.0.0-android/DonGiv-1.0.0.apk"
+                   class="mt-7 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 font-bold text-white shadow-lg shadow-blue-500/25 transition-colors hover:from-blue-700 hover:to-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">
+                    <i class="fas fa-download" aria-hidden="true"></i> Unduh APK Android
+                </a>
+                <p class="mt-3 text-sm font-medium text-slate-600">Versi 1.0.0 · Android 7.0 ke atas</p>
+            </div>
+            <figure class="relative isolate mx-auto w-full max-w-[19rem]">
+                <div aria-hidden="true" class="absolute inset-x-[-9%] inset-y-[11%] -z-10 rounded-full bg-blue-100"></div>
+                <div class="relative mx-auto max-w-[16rem] rounded-[2.25rem] bg-slate-900 p-2 shadow-2xl shadow-blue-900/25 ring-1 ring-slate-700">
+                    <img src="{{ asset('images/dongiv-app-login.png') }}" width="780" height="1688" loading="lazy" decoding="async"
+                         alt="Tangkapan layar halaman masuk aplikasi DonGiv dengan kolom email dan password kosong"
+                         class="block h-auto w-full rounded-[1.8rem] bg-blue-50">
+                </div>
+            </figure>
+        </div>
+    </section>
+
     {{-- ===================== SCRIPTS ===================== --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
