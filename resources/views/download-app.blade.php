@@ -26,19 +26,28 @@
         </div>
     </section>
 
-    <section aria-labelledby="app-preview-title" class="bg-slate-50 py-14 sm:py-20">
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+    <section id="app-preview" aria-labelledby="app-preview-title" class="scroll-mt-24 overflow-hidden border-y border-blue-100 bg-blue-50 py-10 sm:scroll-mt-28 sm:py-14">
+        <div class="mx-auto max-w-5xl px-4 text-center sm:px-6">
             <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-blue-700">Pratinjau aplikasi</p>
-            <h2 id="app-preview-title" class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Lihat DonGiv di HP</h2>
-            <div class="mt-9 grid gap-9 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach (['beranda' => 'Beranda', 'donasi' => 'Kampanye Donasi', 'relawan' => 'Relawan'] as $screen => $label)
-                    <figure class="min-w-0 text-center">
-                        <div class="mx-auto w-full max-w-[15rem] rounded-[2rem] bg-slate-900 p-2 shadow-lg ring-1 ring-slate-700">
-                            <img src="{{ asset('images/download-app/'.$screen.'.webp') }}" width="780" height="1688" loading="lazy" decoding="async" alt="Tangkapan layar {{ $label }} di aplikasi DonGiv" class="block h-auto w-full rounded-[1.5rem] bg-white">
-                        </div>
-                        <figcaption class="mt-4 font-bold text-slate-800">{{ $label }}</figcaption>
-                    </figure>
-                @endforeach
+            <h2 id="app-preview-title" class="mt-2 scroll-mt-24 text-3xl font-extrabold tracking-tight text-slate-900 sm:scroll-mt-28 sm:text-4xl">Lihat DonGiv di HP</h2>
+            <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">Temukan kampanye, pantau perkembangan donasi, dan jelajahi kegiatan relawan dalam satu aplikasi.</p>
+
+            <div class="relative isolate mx-auto mt-6 max-w-[27rem] sm:mt-8">
+                <div aria-hidden="true" class="absolute inset-x-[8%] bottom-9 top-[16%] -z-10 rounded-[50%] bg-blue-100/70"></div>
+                <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] items-end">
+                    @foreach ([
+                        'beranda' => ['label' => 'Beranda', 'frame' => 'z-10 translate-y-3', 'width' => 'w-[110%] translate-x-[9%]'],
+                        'donasi' => ['label' => 'Kampanye Donasi', 'frame' => 'z-20', 'width' => 'w-[124%] -translate-x-[10%]'],
+                        'relawan' => ['label' => 'Relawan', 'frame' => 'z-10 translate-y-3', 'width' => 'w-[110%] -translate-x-[18%]'],
+                    ] as $screen => $preview)
+                        <figure class="relative min-w-0 {{ $preview['frame'] }}">
+                            <div class="{{ $preview['width'] }} rounded-[1rem] bg-slate-900 p-1 shadow-[0_12px_26px_-13px_rgba(30,64,175,0.45)] ring-1 ring-slate-700 sm:rounded-[1.6rem] sm:p-1.5">
+                                <img src="{{ asset('images/download-app/'.$screen.'.webp') }}" width="720" height="1456" decoding="async" alt="Tangkapan layar {{ $preview['label'] }} di aplikasi DonGiv" class="block h-auto w-full rounded-[0.8rem] bg-white sm:rounded-[1.25rem]">
+                            </div>
+                            <figcaption class="mt-3 px-1 text-xs font-bold text-slate-700 sm:text-sm">{{ $preview['label'] }}</figcaption>
+                        </figure>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
