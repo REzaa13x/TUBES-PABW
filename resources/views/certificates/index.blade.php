@@ -47,7 +47,7 @@
                 </div>
                 
                 {{-- Level Card --}}
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl px-6 py-4 shadow-xl shadow-blue-500/20 flex items-center gap-4">
+                <div class="d3-float d3-ledge--dark bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl px-6 py-4 flex items-center gap-4" style="box-shadow:0 7px 0 #312E81,0 26px 40px -20px rgba(79,70,229,.7)">
                     <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center text-2xl shadow-inner backdrop-blur-md">
                         {{ $levelIcon }}
                     </div>
@@ -61,7 +61,7 @@
             {{-- Stats Grid --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
                 {{-- Stat 1 --}}
-                <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4">
+                <div class="d3-stat-mini bg-white rounded-2xl border border-slate-100 p-6 flex items-center gap-4">
                     <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl"><i class="fas fa-award"></i></div>
                     <div>
                         <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Sertifikat</p>
@@ -70,7 +70,7 @@
                     </div>
                 </div>
                 {{-- Stat 2 --}}
-                <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4">
+                <div class="d3-stat-mini bg-white rounded-2xl border border-slate-100 p-6 flex items-center gap-4">
                     <div class="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center text-xl"><i class="fas fa-hands-helping"></i></div>
                     <div>
                         <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Kampanye</p>
@@ -79,7 +79,7 @@
                     </div>
                 </div>
                 {{-- Stat 3 --}}
-                <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4">
+                <div class="d3-stat-mini bg-white rounded-2xl border border-slate-100 p-6 flex items-center gap-4">
                     <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl"><i class="fas fa-clock"></i></div>
                     <div>
                         <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Jam Berkontribusi</p>
@@ -88,7 +88,7 @@
                     </div>
                 </div>
                 {{-- Stat 4 --}}
-                <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4">
+                <div class="d3-stat-mini bg-white rounded-2xl border border-slate-100 p-6 flex items-center gap-4">
                     <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl"><i class="fas fa-certificate"></i></div>
                     <div>
                         <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Status Akun</p>
@@ -166,11 +166,11 @@
                                         </td>
                                         <td class="py-5 px-8 text-right">
                                             <div class="flex gap-2 justify-end items-center">
-                                                <a href="{{ route('certificates.show', $cert->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition-all" title="Buka Detail">
+                                                <a href="{{ route('certificates.show', $cert->id) }}" class="d3-press whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition-all" title="Buka Detail">
                                                     <i class="fas fa-eye text-[11px]"></i> Lihat
                                                 </a>
                                                 @if($cert->is_downloadable)
-                                                    <a href="{{ route('certificates.download', $cert->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 hover:bg-green-100 text-green-600 rounded-lg text-xs font-bold transition-all" target="_blank" title="Unduh PDF">
+                                                    <a href="{{ route('certificates.download', $cert->id) }}" @if(empty($__firstDownload)) id="btn-unduh-sertifikat" @php($__firstDownload = true) @endif class="btn-unduh-sertifikat d3-press whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 hover:bg-green-100 text-green-600 rounded-lg text-xs font-bold transition-all" target="_blank" title="Unduh PDF">
                                                         <i class="fas fa-download text-[11px]"></i> Unduh PDF
                                                     </a>
                                                 @else

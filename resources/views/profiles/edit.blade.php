@@ -97,7 +97,7 @@
                     </div>
 
                     <div class="flex flex-col sm:flex-row sm:space-x-4 space-y-3 sm:space-y-0 pt-2">
-                        <button type="submit" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 shadow-md shadow-blue-500/25">
+                        <button type="submit" id="btn-save-profile" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 shadow-md shadow-blue-500/25">
                             <i class="fas fa-save mr-2"></i>Simpan Perubahan
                         </button>
                         <a href="{{ route('profiles.index') }}" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-6 rounded-xl transition-all duration-300 text-center">

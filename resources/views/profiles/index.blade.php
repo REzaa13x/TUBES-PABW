@@ -4,7 +4,7 @@
         <div class="container mx-auto px-4 lg:px-8 max-w-6xl">
 
             {{-- 1. HEADER & STATS CARD (Sticky saat di-scroll) --}}
-            <div class="sticky top-24 z-30 bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08),0_10px_25px_-5px_rgba(0,0,0,0.04)] border border-white p-6 lg:p-7 mb-8 overflow-hidden group transition-all duration-300">
+            <div class="sticky top-24 z-30 d3-glass d3-ledge rounded-3xl p-6 lg:p-7 mb-8 overflow-hidden group transition-all duration-300">
                 
                 {{-- Hiasan Background Halus --}}
                 <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
@@ -14,7 +14,7 @@
                     
                     {{-- Foto Profil --}}
                     <div class="relative">
-                        <div class="w-28 h-28 rounded-full p-1 bg-white shadow-lg border border-slate-100">
+                        <div class="w-28 h-28 rounded-full p-1 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 shadow-[0_6px_0_#312E81,0_20px_30px_-12px_rgba(79,70,229,.55)]">
                             <div class="w-full h-full rounded-full overflow-hidden relative group/img">
                                 @if($user->photo)
                                     <img src="{{ asset('storage/' . $user->photo) }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/112x112?text={{ substr($user->name, 0, 1) }}';">
@@ -45,23 +45,36 @@
 
                     {{-- STATS WIDGETS --}}
                     <div class="w-full lg:w-auto grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-100/50 shadow-sm flex items-center gap-3 min-w-[140px]">
+                        <div class="d3-stat-mini bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-100/50 flex items-center gap-3 min-w-[140px]">
                             <div class="w-10 h-10 rounded-xl bg-white shadow-sm text-amber-500 flex items-center justify-center text-lg"><i class="fas fa-star"></i></div>
                             <div><p class="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Poin</p><p class="text-lg font-black text-slate-800">{{ number_format($totalPoints) }}</p></div>
                         </div>
-                        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-2xl border border-blue-100/50 shadow-sm flex items-center gap-3 min-w-[140px]">
+                        <button type="button" id="btn-donation-history" onclick="switchTab('history-donation')" title="Lihat riwayat donasi" class="d3-stat-mini text-left bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-2xl border border-blue-100/50 flex items-center gap-3 min-w-[140px]">
                             <div class="w-10 h-10 rounded-xl bg-white shadow-sm text-blue-600 flex items-center justify-center text-lg"><i class="fas fa-wallet"></i></div>
                             <div><p class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Donasi</p><p class="text-lg font-black text-slate-800">{{ number_format($totalDonationAmount, 0, ',', '.') }}</p></div>
-                        </div>
-                        <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-2xl border border-green-100/50 shadow-sm flex items-center gap-3 min-w-[140px]">
+                        </button>
+                        <div class="d3-stat-mini bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-2xl border border-green-100/50 flex items-center gap-3 min-w-[140px]">
                             <div class="w-10 h-10 rounded-xl bg-white shadow-sm text-green-600 flex items-center justify-center text-lg"><i class="fas fa-hand-holding-heart"></i></div>
                             <div><p class="text-[10px] font-bold text-green-600 uppercase tracking-wider">Kampanye</p><p class="text-lg font-black text-slate-800">{{ $countDonatedCampaigns }}</p></div>
                         </div>
-                        <div class="bg-gradient-to-br from-purple-50 to-fuchsia-50 p-4 rounded-2xl border border-purple-100/50 shadow-sm flex items-center gap-3 min-w-[140px]">
+                        <button type="button" id="btn-volunteer-history" onclick="switchTab('history-volunteer')" title="Lihat riwayat relawan" class="d3-stat-mini text-left bg-gradient-to-br from-purple-50 to-fuchsia-50 p-4 rounded-2xl border border-purple-100/50 flex items-center gap-3 min-w-[140px]">
                             <div class="w-10 h-10 rounded-xl bg-white shadow-sm text-purple-600 flex items-center justify-center text-lg"><i class="fas fa-hands-helping"></i></div>
                             <div><p class="text-[10px] font-bold text-purple-600 uppercase tracking-wider">Relawan</p><p class="text-lg font-black text-slate-800">{{ $countVolunteerCampaigns }}</p></div>
-                        </div>
+                        </button>
                     </div>
+                </div>
+
+                {{-- Aksi cepat (tombol 3D) --}}
+                <div class="relative z-10 flex flex-wrap justify-center lg:justify-end gap-2 mt-5 pt-4 border-t border-slate-200/60">
+                    <button type="button" id="btn-edit-profil" onclick="switchTab('edit-profile')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600">
+                        <i class="fas fa-user-edit"></i> Edit Profil
+                    </button>
+                    <button type="button" id="btn-transaction-history" onclick="switchTab('transaction-history')" class="d3-press inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white/80 border border-slate-200">
+                        <i class="fas fa-receipt text-blue-500"></i> Riwayat Transaksi
+                    </button>
+                    <a href="{{ route('profiles.campaign.history') }}" id="btn-campaign-history" class="d3-press inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white/80 border border-slate-200">
+                        <i class="fas fa-bullhorn text-indigo-500"></i> Riwayat Kampanye
+                    </a>
                 </div>
             </div>
 
@@ -1150,7 +1163,10 @@
                                     </div>
                                 </div>
                                 <div class="flex justify-end pt-6 border-t border-slate-50">
-                                    <button type="submit" id="profileSubmitBtn" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:-translate-y-0.5 active:scale-95">Simpan Perubahan</button>
+                                    {{-- #profileSubmitBtn dipertahankan sebagai pembungkus agar skrip lama tetap bisa mengklik --}}
+                                    <span id="profileSubmitBtn" class="inline-flex">
+                                        <button type="submit" id="btn-save-profile" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all">Simpan Perubahan</button>
+                                    </span>
                                 </div>
                             </form>
                         </div>
@@ -1181,7 +1197,7 @@
                                     </div>
                                 </div>
                                 <div class="flex justify-end pt-8 mt-4 border-t border-slate-50">
-                                    <button type="submit" class="px-8 py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:scale-95">Update Password</button>
+                                    <button type="submit" class="px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:scale-95">Update Password</button>
                                 </div>
                             </form>
                         </div>
@@ -1364,7 +1380,7 @@
                                                         <i class="fas fa-eye"></i> Lihat
                                                     </a>
                                                     @if($app->certificate->is_downloadable)
-                                                        <a href="{{ route('certificates.download', $app->certificate->id) }}" class="px-3 py-1.5 bg-green-50 hover:bg-green-100 text-green-600 rounded-lg text-xs font-bold transition-all" target="_blank">
+                                                        <a href="{{ route('certificates.download', $app->certificate->id) }}" class="btn-unduh-sertifikat px-3 py-1.5 bg-green-50 hover:bg-green-100 text-green-600 rounded-lg text-xs font-bold transition-all" target="_blank">
                                                             <i class="fas fa-download"></i> Unduh PDF
                                                         </a>
                                                     @else
@@ -1515,7 +1531,7 @@
                                 @endif
 
                                 <div class="flex justify-end pt-6 border-t border-slate-50">
-                                    <button type="submit" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+                                    <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
                                         <i class="fas fa-save"></i> Simpan Pilihan Preferensi
                                     </button>
                                 </div>
@@ -1566,10 +1582,10 @@
                             <p class="text-slate-500 max-w-sm mx-auto mb-8">Buat kampanye baru atau pantau perkembangan donasi yang sudah Anda buat.</p>
                             
                             <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                <button id="btnTambah" onclick="openModalDonasi()" class="flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-xl shadow-blue-500/30 transition-all transform hover:-translate-y-1">
+                                <button id="btnTambah" onclick="openModalDonasi()" class="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-xl shadow-blue-500/30 transition-all transform hover:-translate-y-1">
                                     <i class="fas fa-plus-circle"></i> Tambah Kampanye Baru
                                 </button>
-                                <a href="{{ route('profiles.campaign.history') }}" class="flex items-center gap-2 px-8 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all">
+                                <a href="{{ route('profiles.campaign.history') }}" class="flex items-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all">
                                     <i class="fas fa-history"></i> Riwayat Kampanye
                                 </a>
                             </div>
@@ -1611,7 +1627,7 @@
                                                     <i class="fas fa-eye mr-1"></i> Lihat
                                                 </a>
                                                 @if($cert->is_downloadable)
-                                                    <a href="{{ route('certificates.download', $cert->id) }}" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-green-500/10" target="_blank">
+                                                    <a href="{{ route('certificates.download', $cert->id) }}" class="btn-unduh-sertifikat px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-green-500/10" target="_blank">
                                                         <i class="fas fa-download mr-1"></i> PDF
                                                     </a>
                                                 @else
@@ -1975,8 +1991,8 @@
                 <!-- Navigasi Step (Sticky Footer) -->
                 <div class="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50 rounded-b-2xl shrink-0">
                     <button type="button" id="btnPrevStep" class="px-6 py-2 rounded-lg bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 transition-colors" disabled>Kembali</button>
-                    <button type="button" id="btnNextStep" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:scale-105">Lanjut</button>
-                    <button type="submit" id="btnSubmitDonasi" class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-lg shadow-green-500/30 transition-all transform hover:scale-105 hidden">Submit Kampanye</button>
+                    <button type="button" id="btnNextStep" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:scale-105">Lanjut</button>
+                    <button type="submit" id="btnSubmitDonasi" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-lg shadow-green-500/30 transition-all transform hover:scale-105 hidden">Submit Kampanye</button>
                 </div>
             </form>
         </div>

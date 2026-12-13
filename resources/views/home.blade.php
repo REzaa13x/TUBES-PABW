@@ -131,15 +131,6 @@
         /* Smooth section transitions */
         section { position: relative; }
 
-        /* Scroll indicator */
-        .scroll-indicator {
-            animation: scrollBounce 2s infinite;
-        }
-        @keyframes scrollBounce {
-            0%, 100% { transform: translateY(0); opacity: 1; }
-            50% { transform: translateY(10px); opacity: 0.5; }
-        }
-
         /* FAQ accordion smooth */
         details[open] summary ~ * {
             animation: slideDown 0.3s ease-out;
@@ -214,12 +205,12 @@
                 {{-- CTA Buttons --}}
                 <div class="flex flex-col sm:flex-row gap-4 pt-2" data-aos="fade-up" data-aos-delay="400">
                     <a href="#donasi"
-                        class="group px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-lg shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:-translate-y-1 text-center pulse-glow flex items-center justify-center gap-2">
+                        class="group px-6 py-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-base shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:-translate-y-1 text-center pulse-glow flex items-center justify-center gap-2">
                         <span>Mulai Donasi</span>
                         <i class="fas fa-arrow-right text-sm transition-transform group-hover:translate-x-1"></i>
                     </a>
                     <a href="{{ route('volunteer.landing') }}"
-                        class="px-8 py-4 rounded-full glass-premium hover:bg-blue-50/80 text-blue-600 border border-blue-200/80 font-bold text-lg shadow-sm hover:shadow-lg transition-all duration-300 text-center flex items-center justify-center gap-2 hover:-translate-y-1">
+                        class="px-6 py-3 rounded-full glass-premium hover:bg-blue-50/80 text-blue-600 border border-blue-200/80 font-bold text-base shadow-sm hover:shadow-lg transition-all duration-300 text-center flex items-center justify-center gap-2 hover:-translate-y-1">
                         <i class="fas fa-hands-helping text-blue-500"></i> Gabung Relawan
                     </a>
                 </div>
@@ -264,6 +255,14 @@
                     </div>
                 </div>
 
+                {{-- Lapisan kaca 3D bertumpuk di belakang kartu utama --}}
+                <div class="absolute inset-0 rounded-[2.5rem] d3-glass translate-x-10 -translate-y-8 rotate-[4deg] opacity-80 pointer-events-none" aria-hidden="true"></div>
+                <div class="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-indigo-400/35 via-blue-400/25 to-cyan-300/30 backdrop-blur-md border border-white/60 translate-x-5 -translate-y-4 rotate-2 pointer-events-none" aria-hidden="true"></div>
+                <div class="d3-iso absolute -right-10 top-1/3 z-30 hidden lg:grid pointer-events-none" aria-hidden="true">
+                    <div class="d3-iso__tile d3-iso__tile--amber"></div>
+                    <span class="d3-iso__icon"><i class="fas fa-hand-holding-heart text-amber-500"></i></span>
+                </div>
+
                 {{-- Main Hero Image Card --}}
                 <div class="relative rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white/80 card-3d-tilt" data-tilt data-tilt-max="8" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.15">
                     <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=2070&auto=format&fit=crop"
@@ -302,15 +301,6 @@
             </div>
         </div>
 
-        {{-- Scroll Indicator --}}
-        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 scroll-indicator" data-aos="fade-up" data-aos-delay="1000">
-            <div class="flex flex-col items-center gap-2 text-gray-400">
-                <span class="text-xs font-semibold tracking-wider uppercase">Scroll</span>
-                <div class="w-6 h-10 rounded-full border-2 border-gray-300 flex justify-center pt-2">
-                    <div class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce"></div>
-                </div>
-            </div>
-        </div>
     </section>
 
     {{-- ===================== 2. STATISTIK SECTION ===================== --}}
@@ -319,41 +309,38 @@
         <div class="absolute inset-0 opacity-[0.02]" style="background-image: radial-gradient(#2563EB 1px, transparent 1px); background-size: 40px 40px;"></div>
 
         <div class="max-w-7xl mx-auto px-6 relative">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 stagger-children" id="statsSection">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 max-w-5xl mx-auto stagger-children" id="statsSection">
                 {{-- Stat 1 --}}
-                <div class="card-hover-lift p-7 rounded-2xl bg-gradient-to-br from-blue-50/80 to-white border border-blue-100/50 text-center group" data-aos="fade-up" data-aos-delay="0">
-                    <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blue-100/60 text-blue-600 flex items-center justify-center text-2xl group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-blue-500/20 group-hover:scale-110">
+                <div class="d3-stat px-4 py-5 text-center group bg-gradient-to-br from-blue-50/80 to-white border border-blue-100/50 text-center group" data-aos="fade-up" data-aos-delay="0">
+                    <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-blue-100/60 text-blue-600 flex items-center justify-center text-lg group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-blue-500/20 group-hover:scale-110">
                         <i class="fas fa-hand-holding-heart"></i>
                     </div>
-                    <p class="text-3xl md:text-4xl font-extrabold text-blue-600 counter-value" data-target="150">0</p>
-                    <p class="text-xl font-extrabold text-blue-600">+</p>
-                    <p class="text-gray-500 text-xs font-bold uppercase tracking-wider mt-2">Mitra Yayasan</p>
+                    <p class="text-2xl md:text-3xl font-extrabold text-blue-600 leading-none"><span class="counter-value" data-target="150">0</span><span class="text-lg md:text-xl ml-0.5">+</span></p>
+                    <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mt-2">Mitra Yayasan</p>
                 </div>
                 {{-- Stat 2 --}}
-                <div class="card-hover-lift p-7 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-white border border-indigo-100/50 text-center group" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-100/60 text-indigo-600 flex items-center justify-center text-2xl group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-indigo-500/20 group-hover:scale-110">
+                <div class="d3-stat px-4 py-5 text-center group bg-gradient-to-br from-indigo-50/80 to-white border border-indigo-100/50 text-center group" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-indigo-100/60 text-indigo-600 flex items-center justify-center text-lg group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-indigo-500/20 group-hover:scale-110">
                         <i class="fas fa-donate"></i>
                     </div>
-                    <p class="text-3xl md:text-4xl font-extrabold text-indigo-600"><span class="counter-value" data-target="12000">0</span></p>
-                    <p class="text-xl font-extrabold text-indigo-600">+</p>
-                    <p class="text-gray-500 text-xs font-bold uppercase tracking-wider mt-2">Donasi Masuk</p>
+                    <p class="text-2xl md:text-3xl font-extrabold text-indigo-600 leading-none"><span class="counter-value" data-target="12000">0</span><span class="text-lg md:text-xl ml-0.5">+</span></p>
+                    <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mt-2">Donasi Masuk</p>
                 </div>
                 {{-- Stat 3 --}}
-                <div class="card-hover-lift p-7 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-100/50 text-center group" data-aos="fade-up" data-aos-delay="200">
-                    <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-100/60 text-emerald-600 flex items-center justify-center text-2xl group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-emerald-500/20 group-hover:scale-110">
+                <div class="d3-stat px-4 py-5 text-center group bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-100/50 text-center group" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-emerald-100/60 text-emerald-600 flex items-center justify-center text-lg group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-emerald-500/20 group-hover:scale-110">
                         <i class="fas fa-check-double"></i>
                     </div>
-                    <p class="text-3xl md:text-4xl font-extrabold text-emerald-600 counter-value" data-target="100">0</p>
-                    <p class="text-xl font-extrabold text-emerald-600">%</p>
-                    <p class="text-gray-500 text-xs font-bold uppercase tracking-wider mt-2">Transparan</p>
+                    <p class="text-2xl md:text-3xl font-extrabold text-emerald-600 leading-none"><span class="counter-value" data-target="100">0</span><span class="text-lg md:text-xl ml-0.5">%</span></p>
+                    <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mt-2">Transparan</p>
                 </div>
                 {{-- Stat 4 --}}
-                <div class="card-hover-lift p-7 rounded-2xl bg-gradient-to-br from-cyan-50/80 to-white border border-cyan-100/50 text-center group" data-aos="fade-up" data-aos-delay="300">
-                    <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-cyan-100/60 text-cyan-600 flex items-center justify-center text-2xl group-hover:bg-cyan-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-cyan-500/20 group-hover:scale-110">
+                <div class="d3-stat px-4 py-5 text-center group bg-gradient-to-br from-cyan-50/80 to-white border border-cyan-100/50 text-center group" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-cyan-100/60 text-cyan-600 flex items-center justify-center text-lg group-hover:bg-cyan-600 group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-cyan-500/20 group-hover:scale-110">
                         <i class="fas fa-headset"></i>
                     </div>
-                    <p class="text-3xl md:text-4xl font-extrabold text-cyan-600">24/7</p>
-                    <p class="text-gray-500 text-xs font-bold uppercase tracking-wider mt-2">Layanan Support</p>
+                    <p class="text-2xl md:text-3xl font-extrabold text-cyan-600 leading-none">24/7</p>
+                    <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mt-2">Layanan Support</p>
                 </div>
             </div>
         </div>
@@ -379,96 +366,13 @@
                 @endphp
                 @foreach($categories as $cat)
                 <a href="#donasi" class="group flex flex-col items-center gap-3 w-28" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 100 }}">
-                    <div class="w-18 h-18 w-[72px] h-[72px] rounded-full bg-{{ $cat['color'] }}-50 text-{{ $cat['color'] }}-600 flex items-center justify-center text-2xl group-hover:bg-{{ $cat['color'] }}-600 group-hover:text-white transition-all duration-300 shadow-md group-hover:shadow-xl group-hover:shadow-{{ $cat['color'] }}-500/20 group-hover:scale-110 border border-{{ $cat['color'] }}-100/50">
+                    <div class="w-18 h-18 w-[72px] h-[72px] rounded-full bg-{{ $cat['color'] }}-50 text-{{ $cat['color'] }}-600 flex items-center justify-center text-lg group-hover:bg-{{ $cat['color'] }}-600 group-hover:text-white transition-all duration-300 shadow-md group-hover:shadow-xl group-hover:shadow-{{ $cat['color'] }}-500/20 group-hover:scale-110 border border-{{ $cat['color'] }}-100/50">
                         <i class="{{ $cat['icon'] }}"></i>
                     </div>
                     <span class="text-sm font-semibold text-gray-600 group-hover:text-{{ $cat['color'] }}-600 transition-colors">{{ $cat['label'] }}</span>
                 </a>
                 @endforeach
             </div>
-        </div>
-    </section>
-
-    {{-- ===================== 4. KAMPANYE MENDESAK ===================== --}}
-    <section class="py-20 bg-transparent overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex items-center gap-3 mb-10" data-aos="fade-right">
-                <div class="w-1.5 h-10 bg-gradient-to-b from-red-500 to-red-600 rounded-full"></div>
-                <div>
-                    <h2 class="text-3xl font-extrabold text-gray-800">Kampanye Mendesak</h2>
-                    <p class="text-gray-500 text-sm mt-1">Mereka sangat membutuhkan bantuanmu sekarang</p>
-                </div>
-            </div>
-
-            @if($urgentCampaigns->count() > 0)
-                @foreach($urgentCampaigns as $urgentCampaign)
-                    @php
-                        $urgentPercent = $urgentCampaign->target_amount > 0 ? min(100, ($urgentCampaign->current_amount / $urgentCampaign->target_amount) * 100) : 0;
-                    @endphp
-                    <div class="bg-white rounded-3xl shadow-xl hover:shadow-2xl overflow-hidden flex flex-col md:flex-row border border-blue-100/50 mb-8 last:mb-0 transition-all duration-500 card-hover-lift" data-aos="fade-up">
-                        {{-- Image --}}
-                        <div class="md:w-1/2 h-64 md:h-auto relative overflow-hidden group">
-                            @if($urgentCampaign->image && !filter_var($urgentCampaign->image, FILTER_VALIDATE_URL))
-                                <img src="{{ asset('storage/' . ltrim($urgentCampaign->image, '/')) }}"
-                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="{{ $urgentCampaign->title }}">
-                            @else
-                                <img src="{{ $urgentCampaign->image ?? 'https://placehold.co/600x400?text=Campaign+Image' }}"
-                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="{{ $urgentCampaign->title }}">
-                            @endif
-                            <div class="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent pointer-events-none md:hidden"></div>
-                            <span class="absolute top-4 left-4 bg-red-600 text-white text-xs font-bold px-4 py-1.5 rounded-full animate-pulse shadow-lg shadow-red-500/30 flex items-center gap-1.5">
-                                <i class="fas fa-clock"></i> Sisa <span class="days-remaining" data-end-date="{{ \Carbon\Carbon::parse($urgentCampaign->end_date)->format('Y-m-d') }}">{{ \Carbon\Carbon::parse($urgentCampaign->end_date)->diffInDays() > 0 ? \Carbon\Carbon::parse($urgentCampaign->end_date)->diffInDays() : 0 }}</span> Hari
-                            </span>
-                        </div>
-                        {{-- Content --}}
-                        <div class="md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-blue-100 text-blue-600 text-xs font-bold rounded-full">{{ $urgentCampaign->kategori ?? 'Umum' }}</span>
-                                <span class="text-gray-400 text-xs flex items-center gap-1"><i class="fas fa-map-marker-alt"></i> Indonesia</span>
-                            </div>
-                            <h3 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-4 leading-tight">{{ $urgentCampaign->title }}</h3>
-                            <p class="text-gray-500 mb-6 line-clamp-3 leading-relaxed">
-                                {{ \Illuminate\Support\Str::limit($urgentCampaign->description, 150) }}
-                            </p>
-
-                            {{-- Progress --}}
-                            <div class="mb-6">
-                                <div class="flex justify-between text-sm font-semibold mb-2">
-                                    <span class="text-blue-600">Rp {{ number_format($urgentCampaign->current_amount, 0, ',', '.') }}</span>
-                                    <span class="text-gray-400">dari Rp {{ number_format($urgentCampaign->target_amount, 0, ',', '.') }}</span>
-                                </div>
-                                <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full progress-bar-animated transition-all duration-1000" data-width="{{ $urgentPercent }}%" style="width: {{ $urgentPercent }}%"></div>
-                                </div>
-                                <p class="text-right text-xs text-gray-400 mt-1 font-semibold">{{ number_format($urgentPercent, 0) }}% terkumpul</p>
-                            </div>
-
-                            <div class="flex gap-4">
-                                <a href="{{ route('donations.details', ['slug' => $urgentCampaign->slug]) }}"
-                                    class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl transition-all duration-300 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 text-center hover:-translate-y-0.5 flex items-center justify-center gap-2">
-                                    <i class="fas fa-heart text-sm"></i> Donasi Sekarang
-                                </a>
-                                <a href="{{ route('donations.details', ['slug' => $urgentCampaign->slug]) }}"
-                                    class="px-5 py-3.5 border border-gray-200 rounded-xl hover:bg-blue-50 hover:border-blue-200 text-gray-500 hover:text-blue-600 transition-all duration-300">
-                                    <i class="fas fa-share-alt"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            @else
-                <div class="bg-white rounded-3xl shadow-xl p-12 text-center border border-blue-100/50" data-aos="fade-up">
-                    <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-amber-50 flex items-center justify-center">
-                        <i class="fas fa-exclamation-triangle text-4xl text-amber-400"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold text-gray-700 mb-2">Tidak Ada Kampanye Mendesak</h3>
-                    <p class="text-gray-500 mb-6 max-w-md mx-auto">Saat ini tidak ada kampanye yang tergolong mendesak. Silakan cek kembali nanti.</p>
-                    <a href="{{ route('campaigns.all') }}"
-                        class="inline-block px-8 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg shadow-blue-500/20">
-                        Lihat Semua Kampanye
-                    </a>
-                </div>
-            @endif
         </div>
     </section>
 
@@ -481,7 +385,7 @@
                 <p class="text-gray-500 mt-3 max-w-lg mx-auto">Pilih kampanye yang ingin kamu dukung hari ini dan jadilah bagian dari perubahan.</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 @if (isset($campaigns) && !empty($campaigns))
                     @foreach ($campaigns->take(4) as $campaign)
                         @php
@@ -490,7 +394,7 @@
                         <div class="group bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] overflow-hidden transition-all duration-500 h-full flex flex-col card-hover-lift card-3d-tilt" data-tilt data-tilt-max="8" data-tilt-scale="1.02" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
 
                             {{-- Image Area --}}
-                            <div class="relative h-48 overflow-hidden">
+                            <div class="relative h-36 overflow-hidden d3-photo">
                                 @if ($campaign->image && !filter_var($campaign->image, FILTER_VALIDATE_URL))
                                     <img src="{{ asset('storage/' . ltrim($campaign->image, '/')) }}"
                                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
@@ -512,17 +416,24 @@
                             </div>
 
                             {{-- Content Area --}}
-                            <div class="p-6 flex flex-col flex-grow">
+                            <div class="p-4 flex flex-col flex-grow">
                                 <div class="text-xs font-bold text-blue-600/70 mb-2 uppercase tracking-wider flex items-center gap-1.5">
                                     <i class="fas fa-tag text-[10px]"></i>
                                     {{ $campaign->kategori ?? 'Umum' }}
                                 </div>
 
-                                <h3 class="font-bold text-lg text-gray-900 mb-3 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors duration-300">
+                                <h3 class="font-bold text-base text-gray-900 mb-3 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors duration-300">
                                     <a href="{{ route('donations.details', ['slug' => $campaign->slug]) }}">
                                         {{ $campaign->title }}
                                     </a>
                                 </h3>
+
+                                {{-- Penanggung jawab / penggalang dana --}}
+                                <div class="flex items-center gap-2 mb-3 min-w-0">
+                                    <span class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[10px] font-bold grid place-items-center shadow-sm flex-shrink-0">V</span>
+                                    <span class="text-xs text-gray-500 truncate">Penggalang dana <span class="font-bold text-gray-800">Validator</span></span>
+                                    <i class="fas fa-circle-check text-blue-500 text-xs flex-shrink-0" title="Penanggung jawab terverifikasi"></i>
+                                </div>
 
                                 {{-- Progress Bar --}}
                                 <div class="mt-auto">
@@ -551,9 +462,9 @@
                             </div>
 
                             {{-- Footer Button --}}
-                            <div class="p-4 border-t border-gray-50">
+                            <div class="px-4 pb-4 pt-3 border-t border-gray-50">
                                 <a href="{{ route('donations.details', ['slug' => $campaign->slug]) }}"
-                                    class="block w-full text-center py-2.5 rounded-xl text-blue-600 font-bold border-2 border-blue-100 hover:bg-gradient-to-r hover:from-blue-600 hover:to-indigo-600 hover:text-white hover:border-transparent transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/20">
+                                    class="btn-donasi-sekarang block w-full text-center py-2.5 text-sm rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold transition-all duration-300">
                                     Donasi Sekarang
                                 </a>
                             </div>
@@ -571,7 +482,7 @@
 
             <div class="text-center mt-14" data-aos="fade-up">
                 <a href="{{ route('campaigns.all') }}"
-                    class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-600 font-bold transition-all duration-300 hover:shadow-lg border border-gray-200/50 hover:border-blue-200 group">
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-600 font-bold transition-all duration-300 hover:shadow-lg border border-gray-200/50 hover:border-blue-200 group">
                     Lihat Semua Kampanye <i class="fas fa-arrow-right text-sm transition-transform group-hover:translate-x-1"></i>
                 </a>
             </div>
@@ -605,9 +516,10 @@
 
                 @foreach($steps as $step)
                 <div class="relative z-10 flex flex-col items-center text-center card-hover-lift" data-aos="fade-up" data-aos-delay="{{ $step['delay'] }}">
-                    <div class="w-24 h-24 bg-white rounded-full shadow-xl flex items-center justify-center text-3xl text-{{ $step['color'] }}-600 mb-6 border-4 border-{{ $step['color'] }}-50 group-hover:border-{{ $step['color'] }}-200 transition-all duration-300 relative">
-                        <i class="{{ $step['icon'] }}"></i>
-                        <div class="absolute -inset-2 rounded-full border-2 border-dashed border-{{ $step['color'] }}-200 opacity-50 animate-spin" style="animation-duration: 20s;"></div>
+                    {{-- Iso tile 3D --}}
+                    <div class="d3-iso mb-4">
+                        <div class="d3-iso__tile {{ $loop->index === 1 ? 'd3-iso__tile--amber' : ($loop->index === 2 ? 'd3-iso__tile--green' : '') }}"></div>
+                        <span class="d3-iso__icon text-{{ $step['color'] }}-600"><i class="{{ $step['icon'] }}"></i></span>
                     </div>
                     <h4 class="text-xl font-extrabold text-gray-800 mb-2">{{ $step['title'] }}</h4>
                     <p class="text-gray-500 text-sm px-4 leading-relaxed max-w-xs">{{ $step['desc'] }}</p>
@@ -622,8 +534,9 @@
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex flex-col lg:flex-row items-center gap-16">
                 {{-- Left Visual --}}
-                <div class="w-full lg:w-1/2 relative" data-aos="fade-right" data-aos-duration="1000">
-                    <div class="relative rounded-3xl overflow-hidden shadow-2xl">
+                <div class="w-full lg:w-1/2 relative d3-tilt-wrap" data-aos="fade-right" data-aos-duration="1000">
+                    <div class="absolute inset-0 rounded-3xl d3-glass -translate-x-6 translate-y-6 -rotate-3 pointer-events-none" aria-hidden="true"></div>
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl d3-tilt d3-tilt--right">
                         <img src="https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?q=80&w=2070&auto=format&fit=crop"
                              class="w-full h-[400px] object-cover" alt="Transparansi">
                         <div class="absolute inset-0 bg-gradient-to-t from-blue-900/60 to-transparent"></div>
@@ -678,8 +591,8 @@
                             ];
                         @endphp
                         @foreach($features as $feature)
-                        <div class="flex items-start gap-4 p-4 rounded-xl hover:bg-blue-50/50 transition-colors duration-300 group" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
-                            <div class="w-12 h-12 rounded-xl bg-blue-100/60 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-sm">
+                        <div class="flex items-start gap-4 p-4 rounded-2xl d3-glass d3-lift group" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
+                            <div class="d3-icon flex-shrink-0 group-hover:-translate-y-1 transition-transform duration-300">
                                 <i class="{{ $feature['icon'] }}"></i>
                             </div>
                             <div>
@@ -694,10 +607,10 @@
         </div>
     </section>
 
-    @include('reviews.board', ['fullPage' => false])
 
     {{-- ===================== 9. VOLUNTEER CTA ===================== --}}
-    <section class="py-24 relative overflow-hidden">
+    <section class="px-4 sm:px-6 py-10">
+      <div class="max-w-7xl mx-auto py-20 md:py-24 relative overflow-hidden isolate rounded-[2rem] md:rounded-[2.5rem] shadow-2xl shadow-indigo-900/25 ring-1 ring-white/20">
         {{-- Background --}}
         <div class="absolute inset-0 z-0">
             <img src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?q=80&w=2074&auto=format&fit=crop"
@@ -725,16 +638,17 @@
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-delay="300">
                 <a href="{{ route('volunteer.campaigns.index') }}"
-                    class="group px-10 py-4 bg-white text-blue-900 font-extrabold rounded-full shadow-2xl hover:bg-blue-50 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2">
+                    class="group px-7 py-3 bg-white text-blue-900 font-extrabold rounded-full shadow-2xl hover:bg-blue-50 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2">
                     <i class="fas fa-hand-holding-heart"></i> Daftar Relawan
                     <i class="fas fa-arrow-right text-sm transition-transform group-hover:translate-x-1"></i>
                 </a>
                 <a href="#cara-kerja"
-                    class="px-10 py-4 border-2 border-white/40 text-white font-bold rounded-full hover:bg-white/10 transition-all duration-300 backdrop-blur-sm flex items-center justify-center gap-2">
+                    class="px-7 py-3 border-2 border-white/40 text-white font-bold rounded-full hover:bg-white/10 transition-all duration-300 backdrop-blur-sm flex items-center justify-center gap-2">
                     <i class="fas fa-play-circle"></i> Pelajari Lebih
                 </a>
             </div>
         </div>
+      </div>
     </section>
 
     {{-- ===================== 10. FAQ ===================== --}}
@@ -781,7 +695,10 @@
         </div>
     </section>
 
-    <section id="unduh-aplikasi" aria-labelledby="judul-unduh-aplikasi" class="relative overflow-hidden border-t border-blue-100 bg-blue-50 py-14 sm:py-20">
+    {{-- Ulasan & Rating (dipindah ke bawah Pertanyaan Umum) --}}
+    @include('reviews.board', ['fullPage' => false])
+
+    <section id="unduh-aplikasi" aria-labelledby="judul-unduh-aplikasi" class="relative overflow-hidden border-t border-white/70 bg-gradient-to-br from-blue-50/80 via-white/60 to-indigo-50/80 backdrop-blur-sm py-14 sm:py-20">
         <div class="mx-auto grid max-w-7xl items-center gap-10 px-6 md:grid-cols-2 lg:gap-20 lg:px-8">
             <div class="max-w-xl">
                 <p class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-blue-700 ring-1 ring-blue-100">
@@ -799,9 +716,9 @@
                 </a>
                 <p class="mt-3 text-sm font-medium text-slate-600">Versi 1.0.0 · Android 7.0 ke atas</p>
             </div>
-            <figure class="relative isolate mx-auto w-full max-w-[19rem]">
+            <figure class="relative isolate mx-auto w-full max-w-[19rem] d3-tilt-wrap">
                 <div aria-hidden="true" class="absolute inset-x-[-9%] inset-y-[11%] -z-10 rounded-full bg-blue-100"></div>
-                <div class="relative mx-auto max-w-[16rem] rounded-[2.25rem] bg-slate-900 p-2 shadow-2xl shadow-blue-900/25 ring-1 ring-slate-700">
+                <div class="relative mx-auto max-w-[16rem] rounded-[2.25rem] bg-slate-900 p-2 ring-1 ring-slate-700 d3-tilt d3-tilt--right" style="box-shadow:-10px 10px 0 #1E293B,-30px 40px 60px -30px rgba(30,58,138,.55)">
                     <img src="{{ asset('images/dongiv-app-login.png') }}" width="780" height="1688" loading="lazy" decoding="async"
                          alt="Tangkapan layar halaman masuk aplikasi DonGiv dengan kolom email dan password kosong"
                          class="block h-auto w-full rounded-[1.8rem] bg-blue-50">

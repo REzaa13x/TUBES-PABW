@@ -130,12 +130,12 @@
 
                     <div class="flex flex-col sm:flex-row gap-4 pt-2" data-aos="fade-up" data-aos-delay="400">
                         <a href="{{ route('volunteer.campaigns.index') }}"
-                            class="group px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-lg shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:-translate-y-1 text-center pulse-glow flex items-center justify-center gap-2">
+                            class="group px-6 py-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-base shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:-translate-y-1 text-center pulse-glow flex items-center justify-center gap-2">
                             <span>Daftar Sekarang</span>
                             <i class="fas fa-arrow-right text-sm transition-transform group-hover:translate-x-1"></i>
                         </a>
                         <a href="#roles"
-                            class="px-8 py-4 rounded-full glass-premium hover:bg-blue-50/80 text-blue-600 border border-blue-200/80 font-bold text-lg shadow-sm hover:shadow-lg transition-all duration-300 text-center flex items-center justify-center gap-2 hover:-translate-y-1">
+                            class="px-6 py-3 rounded-full glass-premium hover:bg-blue-50/80 text-blue-600 border border-blue-200/80 font-bold text-base shadow-sm hover:shadow-lg transition-all duration-300 text-center flex items-center justify-center gap-2 hover:-translate-y-1">
                             <i class="fas fa-search text-blue-500"></i> Pelajari Posisi
                         </a>
                     </div>
@@ -196,6 +196,14 @@
                             <p class="text-xs font-black text-gray-800">E-Sertifikat</p>
                             <p class="text-[10px] text-emerald-600 font-bold flex items-center gap-1"><i class="fas fa-check-circle text-[8px]"></i> Resmi Terverifikasi</p>
                         </div>
+                    </div>
+
+                    {{-- Lapisan kaca 3D bertumpuk di belakang kartu utama --}}
+                    <div class="absolute inset-0 rounded-[2.5rem] d3-glass translate-x-10 -translate-y-8 rotate-[4deg] opacity-80 pointer-events-none" aria-hidden="true"></div>
+                    <div class="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-indigo-400/35 via-blue-400/25 to-cyan-300/30 backdrop-blur-md border border-white/60 translate-x-5 -translate-y-4 rotate-2 pointer-events-none" aria-hidden="true"></div>
+                    <div class="d3-iso absolute -right-10 top-1/3 z-30 hidden lg:grid pointer-events-none" aria-hidden="true">
+                        <div class="d3-iso__tile d3-iso__tile--green"></div>
+                        <span class="d3-iso__icon"><i class="fas fa-hands-helping text-emerald-500"></i></span>
                     </div>
 
                     {{-- Main Hero Image Card dengan 3D Tilt --}}
@@ -411,7 +419,7 @@
         {{-- NEW SECTION: Tombol Lihat Semua --}}
         <div class="flex flex-col items-center justify-center pt-8 border-t border-slate-200/60">
             <p class="text-slate-500 mb-4 text-sm font-medium">Masih belum menemukan peran yang cocok?</p>
-            <a href="#" class="group inline-flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-bold shadow-lg hover:bg-slate-800 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+            <a href="#" class="group inline-flex items-center gap-3 px-6 py-3 bg-slate-900 text-white rounded-full font-bold shadow-lg hover:bg-slate-800 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
                 Lihat Semua Divisi & Peran
                 <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center group-hover:bg-white/30 transition-all">
                     <i class="fas fa-arrow-right text-xs"></i>
@@ -656,7 +664,7 @@
                         </p>
 
                         <div class="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
-                            <a href="{{ route('volunteer.campaigns.index') }}" class="px-8 py-4 bg-white text-indigo-700 font-bold rounded-xl shadow-lg hover:shadow-white/25 hover:bg-slate-50 hover:-translate-y-1 transition-all duration-300 flex items-center gap-2 group">
+                            <a href="{{ route('volunteer.campaigns.index') }}" class="px-6 py-3 bg-white text-indigo-700 font-bold rounded-xl shadow-lg hover:shadow-white/25 hover:bg-slate-50 hover:-translate-y-1 transition-all duration-300 flex items-center gap-2 group">
                                 Gabung Sekarang <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
                             </a>
                         </div>

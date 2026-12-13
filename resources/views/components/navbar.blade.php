@@ -2,11 +2,12 @@
      DONGIV UNIFIED NAVBAR COMPONENT
      Tertata rapi, konsisten, responsif, & mendukung server/API auth
 ==================================================================== --}}
-<nav class="fixed top-0 w-full z-40 transition-all duration-300 bg-white/85 backdrop-blur-md border-b border-slate-100/90" id="navbar">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+{{-- Floating pill: kapsul kaca melayang yang mengecil saat halaman di-scroll --}}
+<nav class="pill-nav" id="navbar">
+    <div class="pill-nav__bar">
         {{-- 1. Logo Brand --}}
-        <a href="{{ url('/') }}" class="flex items-center gap-2.5 transition transform hover:scale-105 active:scale-95 group focus:outline-none" title="DonGiv - Beranda">
-            <img src="{{ asset('images/dongiv-logo.png') }}" alt="DonGiv" class="h-9 md:h-10 w-auto object-contain">
+        <a href="{{ url('/') }}" class="pill-nav__logo flex items-center gap-2.5 transition transform hover:scale-105 active:scale-95 group focus:outline-none" title="DonGiv - Beranda">
+            <img src="{{ asset('images/dongiv-logo.png') }}" alt="DonGiv" class="w-auto object-contain">
         </a>
 
         {{-- 2. Desktop Navigation Menu --}}
@@ -293,13 +294,13 @@
         </div>
 
         {{-- 3. Mobile Hamburger Button --}}
-        <button id="mobileMenuBtn" class="lg:hidden p-2 text-slate-600 hover:text-primary hover:bg-blue-50/60 rounded-xl transition-colors focus:outline-none" aria-label="Buka Menu">
-            <i class="fas fa-bars text-2xl"></i>
+        <button id="mobileMenuBtn" class="lg:hidden w-11 h-11 grid place-items-center text-slate-600 hover:text-primary bg-white/60 hover:bg-white/90 rounded-full transition-colors focus:outline-none" aria-label="Buka Menu">
+            <i class="fas fa-bars text-lg"></i>
         </button>
     </div>
 
     {{-- 4. Mobile Drawer Menu --}}
-    <div id="mobileMenu" class="hidden lg:hidden bg-white/98 backdrop-blur-lg border-b border-slate-100 shadow-xl absolute top-full left-0 w-full z-40 transition-all duration-300">
+    <div id="mobileMenu" class="hidden lg:hidden pill-nav__mobile z-40">
         <div class="p-4 space-y-1">
             <a href="{{ url('/') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all {{ request()->is('/') ? 'text-primary bg-blue-50 font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                 <i class="fas fa-home w-5 text-center text-slate-400"></i> Beranda
@@ -547,14 +548,9 @@
             // 4. Navbar Scroll Shadow Effect
             const navbar = document.getElementById('navbar');
             if (navbar) {
+                // Kapsul mengecil (lebih sempit & pendek) setelah halaman di-scroll
                 const handleScroll = () => {
-                    if (window.scrollY > 12) {
-                        navbar.classList.add('shadow-md', 'bg-white/95');
-                        navbar.classList.remove('bg-white/85');
-                    } else {
-                        navbar.classList.remove('shadow-md', 'bg-white/95');
-                        navbar.classList.add('bg-white/85');
-                    }
+                    navbar.classList.toggle('is-scrolled', window.scrollY > 24);
                 };
                 window.addEventListener('scroll', handleScroll, { passive: true });
                 handleScroll();

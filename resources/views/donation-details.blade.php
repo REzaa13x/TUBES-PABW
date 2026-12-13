@@ -24,6 +24,17 @@
         </div>
         <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
 
+        {{-- Foto kampanye melayang 3D (layar besar) --}}
+        <div class="hidden lg:block absolute right-[6%] top-16 z-20 w-[340px] h-[230px] d3-photo-stack pointer-events-none" aria-hidden="true">
+            <div class="d3-photo-stack__layer d3-photo-stack__layer--back"></div>
+            <div class="d3-photo-stack__layer d3-photo-stack__layer--mid"></div>
+            <div class="d3-photo-stack__front">
+                <img src="{{ $campaign->image ?? 'https://placehold.co/1200x500/1e40af/FFFFFF?text=DonasiKita+Campaign' }}" alt=""
+                     class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/600x400/1e40af/FFFFFF?text=DonGiv';">
+                <span class="d3-photo-stack__badge"><i class="fas fa-hand-holding-heart"></i> {{ $campaign->kategori ?? 'Sosial' }}</span>
+            </div>
+        </div>
+
         <div class="absolute bottom-0 left-0 w-full p-6 md:p-12 z-20">
             <div class="max-w-7xl mx-auto">
                 <nav class="flex mb-4 text-sm font-medium text-blue-200" aria-label="Breadcrumb">
@@ -47,7 +58,8 @@
                     </span>
                     <span class="flex items-center gap-2 text-sm">
                         <i class="fas fa-user-circle text-blue-300"></i>
-                        Oleh: <span class="font-semibold">{{ $campaign->user->name ?? 'DonasiKita Official' }}</span>
+                        Penggalang dana: <span class="font-semibold">Validator</span>
+                        <i class="fas fa-circle-check text-blue-300 text-xs" title="Terverifikasi"></i>
                     </span>
                 </div>
             </div>
@@ -77,7 +89,7 @@
                     </div>
                     @if(!$isExpired)
                     <a href="{{ $campaign ? route('donation.checkout', ['campaign' => $campaign->id]) : route('donation.checkout') }}" 
-                       class="block w-full text-center py-3 rounded-xl bg-blue-600 text-white font-bold shadow-lg">
+                       class="btn-donasi-sekarang block w-full text-center py-3 rounded-xl bg-blue-600 text-white font-bold shadow-lg">
                         Donasi Sekarang
                     </a>
                     @endif
@@ -107,29 +119,29 @@
                         <i class="fas fa-hand-sparkles text-amber-500"></i> Area Dampak
                     </h3>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center hover:shadow-md transition-all group">
-                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 text-blue-600 group-hover:scale-110 transition-transform">
+                        <div class="d3-glass d3-lift p-5 rounded-2xl shadow-sm text-center transition-all group">
+                            <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-3 text-blue-600 group-hover:scale-110 transition-transform" style="box-shadow:0 4px 0 rgba(148,163,184,.35)">
                                 <i class="fas fa-tint"></i>
                             </div>
                             <div class="font-bold text-slate-800 text-sm">Air Bersih</div>
                             <p class="text-xs text-slate-500 mt-1">Akses air layak minum</p>
                         </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center hover:shadow-md transition-all group">
-                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 text-green-600 group-hover:scale-110 transition-transform">
+                        <div class="d3-glass d3-lift p-5 rounded-2xl shadow-sm text-center transition-all group">
+                            <div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-3 text-green-600 group-hover:scale-110 transition-transform" style="box-shadow:0 4px 0 rgba(148,163,184,.35)">
                                 <i class="fas fa-graduation-cap"></i>
                             </div>
                             <div class="font-bold text-slate-800 text-sm">Pendidikan</div>
                             <p class="text-xs text-slate-500 mt-1">Dukungan belajar anak</p>
                         </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center hover:shadow-md transition-all group">
-                            <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-3 text-amber-600 group-hover:scale-110 transition-transform">
+                        <div class="d3-glass d3-lift p-5 rounded-2xl shadow-sm text-center transition-all group">
+                            <div class="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-3 text-amber-600 group-hover:scale-110 transition-transform" style="box-shadow:0 4px 0 rgba(148,163,184,.35)">
                                 <i class="fas fa-utensils"></i>
                             </div>
                             <div class="font-bold text-slate-800 text-sm">Pangan</div>
                             <p class="text-xs text-slate-500 mt-1">Kebutuhan pokok</p>
                         </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center hover:shadow-md transition-all group">
-                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3 text-red-600 group-hover:scale-110 transition-transform">
+                        <div class="d3-glass d3-lift p-5 rounded-2xl shadow-sm text-center transition-all group">
+                            <div class="w-12 h-12 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-3 text-red-600 group-hover:scale-110 transition-transform" style="box-shadow:0 4px 0 rgba(148,163,184,.35)">
                                 <i class="fas fa-medkit"></i>
                             </div>
                             <div class="font-bold text-slate-800 text-sm">Kesehatan</div>
@@ -301,7 +313,7 @@
             <div class="hidden lg:block lg:col-span-1">
                 <div class="sticky top-24 space-y-6">
                     
-                    <div class="bg-white rounded-3xl shadow-xl shadow-blue-900/5 p-8 border border-slate-100 overflow-hidden relative">
+                    <div class="bg-white rounded-3xl shadow-xl shadow-blue-900/5 p-8 border border-slate-100 overflow-hidden relative d3-ledge">
                         <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
                         
                         <div class="mb-8">
@@ -334,12 +346,12 @@
                         </div>
 
                         @if($isExpired)
-                             <button disabled class="w-full py-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-lg cursor-not-allowed mb-4">
+                             <button disabled class="w-full py-3 rounded-xl bg-slate-200 text-slate-500 font-bold text-base cursor-not-allowed mb-4">
                                 Donasi Ditutup
                             </button>
                         @else
-                            <a href="{{ $campaign ? route('donation.checkout', ['campaign' => $campaign->id]) : route('donation.checkout') }}" 
-                               class="block w-full text-center py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold text-lg shadow-lg shadow-blue-600/30 transform transition hover:-translate-y-1 mb-4">
+                            <a href="{{ $campaign ? route('donation.checkout', ['campaign' => $campaign->id]) : route('donation.checkout') }}" id="btn-donasi-sekarang"
+                               class="btn-donasi-sekarang block w-full text-center py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold text-base shadow-lg shadow-blue-600/30 transform transition hover:-translate-y-1 mb-4">
                                 Donasi Sekarang
                             </a>
                         @endif
@@ -351,27 +363,34 @@
                         </div>
                     </div>
 
+                    {{-- Penanggung Jawab / Penggalang Dana --}}
                     <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-                        <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
-                            <img src="https://placehold.co/30x30/1e40af/ffffff?text=D" class="rounded-full w-6 h-6" alt="Logo">
-                            Tentang DonasiKita
-                        </h4>
-                        <p class="text-slate-600 text-sm mb-4 leading-relaxed">
-                            DonasiKita berkomitmen untuk menciptakan perubahan positif melalui pemberian amal yang transparan dan efektif.
-                        </p>
-                        <ul class="space-y-3">
-                            <li class="flex items-start gap-3 text-sm text-slate-600">
-                                <i class="fas fa-check-circle text-green-500 mt-1"></i>
-                                <span>Terverifikasi & Aman</span>
-                            </li>
-                            <li class="flex items-start gap-3 text-sm text-slate-600">
-                                <i class="fas fa-file-contract text-blue-500 mt-1"></i>
-                                <span>Laporan Transparan</span>
-                            </li>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Penggalang Dana &amp; Penanggung Jawab</p>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="relative flex-shrink-0">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-lg font-extrabold grid place-items-center shadow-md shadow-blue-500/25">V</div>
+                                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white grid place-items-center shadow">
+                                    <i class="fas fa-circle-check text-blue-500 text-sm"></i>
+                                </span>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-slate-900 leading-tight">Validator</p>
+                                <p class="text-xs text-slate-500">Penanggung jawab kampanye</p>
+                            </div>
+                            <span class="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold border border-emerald-100 flex-shrink-0">
+                                <i class="fas fa-shield-halved"></i> Terpercaya
+                            </span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li class="flex items-start gap-2.5"><i class="fas fa-id-card text-blue-500 mt-0.5 w-4"></i> Identitas telah diverifikasi tim DonGiv</li>
+                            <li class="flex items-start gap-2.5"><i class="fas fa-hand-holding-dollar text-blue-500 mt-0.5 w-4"></i> Bertanggung jawab atas penyaluran dana</li>
+                            <li class="flex items-start gap-2.5"><i class="fas fa-file-invoice text-blue-500 mt-0.5 w-4"></i> Wajib melaporkan penggunaan dana</li>
                         </ul>
-                        
-                        @if($campaign->yayasan)
-                        <div class="mt-4 pt-4 border-t border-slate-100">
+                    </div>
+
+                    {{-- Info yayasan (hanya jika kampanye dikelola yayasan) --}}
+                    @if($campaign->yayasan)
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
                             <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
                                 <img src="https://placehold.co/30x30/1e40af/ffffff?text=Y" class="rounded-full w-6 h-6" alt="Foundation">
                                 Yayasan: {{ $campaign->yayasan }}
@@ -406,18 +425,8 @@
                                     Menunggu penyaluran dana
                                 </div>
                             @endif
-                        </div>
-                        @else
-                        <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1 text-center">
-                             <div class="flex items-center justify-center gap-2">
-                                <i class="fas fa-envelope text-blue-400"></i> contact@donasikita.org
-                             </div>
-                             <div class="flex items-center justify-center gap-2">
-                                <i class="fas fa-phone text-blue-400"></i> +62 123 456 789
-                             </div>
-                        </div>
-                        @endif
                     </div>
+                    @endif
                     
                 </div>
             </div>

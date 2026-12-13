@@ -162,12 +162,12 @@
                         data-date="{{ $formattedDate }}"
                         data-category="{{ $campaign->kategori }}"
                         data-skills="{{ $campaign->skills ?? 'Relawan Umum,Logistik,Dokumentasi' }}" 
-                        data-organizer="DonGiv"
+                        data-organizer="Validator"
                         data-progress="{{ $campaign->progress }}"
                         data-quota-current="{{ $campaign->kuota_terisi }}"
                         data-quota-total="{{ $campaign->kuota_total }}"
                         data-register-url="{{ route('volunteer.register.create', $campaign->slug) }}"
-                        class="w-full py-3 bg-white border-2 border-slate-100 text-slate-900 font-bold rounded-xl text-center hover:border-indigo-600 hover:text-indigo-600 hover:bg-indigo-50 transition-all duration-300">
+                        class="d3-press w-full py-3 bg-white border-2 border-slate-100 text-slate-900 font-bold rounded-xl text-center hover:border-indigo-600 hover:text-indigo-600 hover:bg-indigo-50 transition-all duration-300">
                         Lihat Detail
                     </button>
                     </div>
@@ -237,7 +237,7 @@
                                 </h3>
                                 <div class="flex flex-wrap gap-4 text-sm text-slate-500 font-medium items-center">
                                     <span class="flex items-center gap-1.5">
-                                        <i class="fas fa-building text-slate-400"></i> <span id="modalOrganizer">DonGiv</span>
+                                        <i class="fas fa-user-shield text-indigo-400"></i> Penanggung jawab: <span id="modalOrganizer" class="font-bold text-slate-700">Validator</span> <i class="fas fa-circle-check text-blue-500 text-xs"></i>
                                     </span>
                                     <span class="w-1 h-1 bg-slate-300 rounded-full"></span>
                                     <span class="flex items-center gap-1.5">
@@ -293,10 +293,10 @@
 
                                 {{-- Tombol Aksi --}}
                                 <div class="space-y-3">
-                                    <a href="#" id="modalRegisterBtn" class="flex items-center justify-center w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md shadow-indigo-200 transition-all transform hover:-translate-y-0.5">
+                                    <a href="#" id="modalRegisterBtn" class="flex items-center justify-center w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md shadow-indigo-200 transition-all transform hover:-translate-y-0.5">
                                         Daftar 
                                     </a>
-                                    <button onclick="closeCampaignModal()" class="w-full py-3.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors">
+                                    <button onclick="closeCampaignModal()" class="w-full py-3 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors">
                                         Kembali
                                     </button>
                                 </div>
@@ -394,7 +394,7 @@
         document.getElementById('modalLocation').innerText = decodeHtml(element.getAttribute('data-location'));
         document.getElementById('modalDate').innerText = element.getAttribute('data-date');
         document.getElementById('modalCategory').innerText = element.getAttribute('data-category');
-        document.getElementById('modalOrganizer').innerText = element.getAttribute('data-organizer') || 'DonasiKita';
+        document.getElementById('modalOrganizer').innerText = element.getAttribute('data-organizer') || 'Validator';
 
         // 2. Populate Image
         const imgUrl = element.getAttribute('data-image');

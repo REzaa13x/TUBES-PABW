@@ -148,16 +148,13 @@
             50%      { transform: translate(12px, 10px) rotate(2deg); }
         }
     </style>
+    {{-- Lapisan 3D & kaca transparan + navbar baru --}}
+    <link rel="stylesheet" href="{{ asset('css/dongiv-3d.css') }}?v={{ @filemtime(public_path('css/dongiv-3d.css')) }}">
 </head>
 
 <body class="galaxy-theme text-slate-600 font-sans antialiased flex flex-col min-h-screen selection:bg-blue-100 selection:text-blue-900 relative">
 
     <div class="galaxy-overlay" aria-hidden="true"></div>
-
-    <div id="floating3DLayer" aria-hidden="true">
-        <div class="obj3d obj-dongiv-text obj-dongiv-edge-top-right" style="font-size: clamp(2rem, 3.5vw, 3.6rem);">DonGiv</div>
-        <div class="obj3d obj-dongiv-text obj-dongiv-edge-bottom-left" style="font-size: clamp(2rem, 3.6vw, 3.8rem);">DonGiv</div>
-    </div>
 
     {{-- UNIFIED NAVBAR --}}
     <x-navbar />
@@ -166,9 +163,9 @@
     <main class="flex-grow pt-20 relative z-10">
         <div class="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4">
             <div class="w-full max-w-md">
-                <div class="bg-white rounded-3xl shadow-2xl shadow-indigo-900/10 border border-white/50 p-8 animate-slide-up">
+                <div class="bg-white rounded-3xl shadow-2xl shadow-indigo-900/10 border border-white/50 p-8 animate-slide-up d3-ledge">
                     <div class="text-center mb-8">
-                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 text-indigo-600 mb-4 shadow-inner ring-1 ring-indigo-100">
+                        <div class="d3-icon d3-float mb-5" style="width:64px;height:64px;border-radius:20px">
                             <i class="fas fa-user-plus text-2xl"></i>
                         </div>
                         <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Buat Akun Baru</h2>
@@ -255,7 +252,7 @@
                         <button
                             type="submit"
                             id="registerButton"
-                            class="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 mt-2"
+                            class="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 mt-2"
                         >
                             Daftar Akun
                         </button>

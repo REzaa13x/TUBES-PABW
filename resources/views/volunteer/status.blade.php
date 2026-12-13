@@ -11,7 +11,7 @@
             </a>
 
             {{-- OFFICIAL CARD --}}
-            <div class="bg-white/85 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/50 overflow-hidden border border-white/60 ring-1 ring-slate-100/50 relative">
+            <div class="d3-ledge bg-white/75 backdrop-blur-xl rounded-3xl shadow-xl shadow-slate-200/50 overflow-hidden border border-white/60 ring-1 ring-slate-100/50 relative">
                 
                 {{-- 1. HEADER (Gradient Modern) --}}
                 <div class="relative bg-gradient-to-br from-blue-600 to-indigo-700 h-32 overflow-hidden">
@@ -29,7 +29,7 @@
 
                 {{-- 2. STATUS ICON (Floating Overlay) --}}
                 <div class="absolute top-16 left-1/2 transform -translate-x-1/2">
-                    <div class="w-28 h-28 rounded-full bg-white p-3 shadow-2xl ring-4 ring-white">
+                    <div class="d3-float w-28 h-28 rounded-full bg-white p-3 ring-4 ring-white" style="box-shadow:0 8px 0 rgba(199,210,254,.9),0 24px 40px -16px rgba(30,58,138,.45)">
                         <div class="w-full h-full rounded-full flex items-center justify-center border-4 
                             {{ $status == 'approved' ? 'border-green-100 bg-green-50 text-green-500' : 
                                ($status == 'rejected' ? 'border-red-100 bg-red-50 text-red-500' : 'border-blue-100 bg-blue-50 text-blue-500') }}">
@@ -112,7 +112,7 @@
                     {{-- Actions --}}
                     @if($status == 'approved')
                         <div class="space-y-3">
-                            <a href="#" class="block w-full py-3.5 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold text-sm shadow-lg shadow-green-200 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <a href="#" class="block w-full py-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold text-sm shadow-lg shadow-green-200 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
                                 <i class="fab fa-whatsapp text-lg"></i> Gabung Grup WhatsApp
                             </a>
                             <p class="text-[10px] text-slate-400 mt-2">
@@ -125,7 +125,7 @@
                                 "Kami menyimpan data Anda di database talenta kami. Jika ada program mendatang yang sesuai kualifikasi, Anda akan menjadi prioritas kami."
                             </p>
                         </div>
-                        <a href="{{ route('volunteer.campaigns.index') }}" class="block w-full py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors">
+                        <a href="{{ route('volunteer.campaigns.index') }}" class="block w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors">
                             Cari Peluang Lain
                         </a>
                     @endif

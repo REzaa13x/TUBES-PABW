@@ -35,7 +35,7 @@
             </div>
 
             {{-- ── Certificate Preview Card ──────────────────────────── --}}
-            <div class="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-blue-500/5 overflow-hidden mb-8 relative">
+            <div class="d3-tilt-wrap mb-8"><div class="d3-tilt d3-tilt--soft bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-blue-500/5 overflow-hidden relative" style="box-shadow:0 10px 0 rgba(199,210,254,.65),0 40px 70px -30px rgba(30,58,138,.45)">
                 
                 {{-- Border design --}}
                 <div class="absolute inset-4 border-2 border-amber-500/30 rounded-2xl pointer-events-none z-10"></div>
@@ -139,14 +139,14 @@
                     </div>
 
                 </div>
-            </div>
+            </div></div>
 
             {{-- Action Panel --}}
             <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm mb-8">
                 <h3 class="font-extrabold text-slate-800 text-sm mb-4"><i class="fas fa-share-alt text-blue-500 mr-1.5"></i> Unduh & Bagikan Portofolio</h3>
                 <div class="flex flex-wrap gap-3">
                     @if($certificate->is_downloadable)
-                        <a href="{{ route('certificates.download', $certificate->id) }}" class="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-blue-500/20" target="_blank">
+                        <a href="{{ route('certificates.download', $certificate->id) }}" id="btn-unduh-sertifikat" class="btn-unduh-sertifikat inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-blue-500/20" target="_blank">
                             <i class="fas fa-download"></i> Unduh PDF Resmi
                         </a>
                         <button onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition-all">

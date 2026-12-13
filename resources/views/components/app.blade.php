@@ -315,6 +315,9 @@
         /* Parallax support */
         .obj3d[data-speed] { transition: transform 0.08s linear; }
     </style>
+
+    {{-- Lapisan 3D & kaca transparan (di atas desain lama) --}}
+    <link rel="stylesheet" href="{{ asset('css/dongiv-3d.css') }}?v={{ @filemtime(public_path('css/dongiv-3d.css')) }}">
 </head>
 
 
@@ -322,25 +325,6 @@
 
     {{-- GALAXY COSMIC OVERLAY --}}
     <div class="galaxy-overlay" aria-hidden="true"></div>
-
-    {{-- ================================================================
-         FLOATING DONGIV — HANYA 2 TITIK TEPI DI BACKGROUND (TIDAK RAMAI)
-    ================================================================ --}}
-    <div id="floating3DLayer" aria-hidden="true">
-
-        {{-- 1. Kanan Atas --}}
-        <div class="obj3d obj-dongiv-text obj-dongiv-edge-top-right" data-speed="0.04"
-             style="font-size: clamp(2rem, 3.5vw, 3.6rem);">
-            DonGiv
-        </div>
-
-        {{-- 2. Kiri Bawah --}}
-        <div class="obj3d obj-dongiv-text obj-dongiv-edge-bottom-left" data-speed="0.03"
-             style="font-size: clamp(2rem, 3.6vw, 3.8rem);">
-            DonGiv
-        </div>
-
-    </div>
 
     {{-- UNIFIED NAVBAR --}}
     <x-navbar />

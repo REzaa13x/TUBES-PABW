@@ -7,6 +7,16 @@
             </svg>
         </div>
         
+        {{-- Dekorasi 3D --}}
+        <div class="d3-iso absolute left-[7%] top-[28%] hidden lg:grid pointer-events-none" aria-hidden="true">
+            <div class="d3-iso__tile d3-iso__tile--glass"></div>
+            <span class="d3-iso__icon"><i class="fas fa-hand-holding-heart"></i></span>
+        </div>
+        <div class="d3-iso absolute right-[8%] top-[40%] hidden lg:grid pointer-events-none" aria-hidden="true">
+            <div class="d3-iso__tile d3-iso__tile--amber"></div>
+            <span class="d3-iso__icon"><i class="fas fa-seedling text-amber-500"></i></span>
+        </div>
+
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
             <span class="inline-block py-1 px-3 rounded-full bg-white/20 text-white text-sm font-semibold mb-6 border border-white/30 backdrop-blur-sm">
                 Mari Berbagi Kebaikan
@@ -22,7 +32,7 @@
     </div>
 
     <div class="relative -mt-8 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 z-20">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-3">
+        <div class="d3-glass rounded-2xl shadow-xl p-3" style="box-shadow:0 8px 0 rgba(199,210,254,.6),0 30px 60px -25px rgba(30,58,138,.45)">
             <form method="GET" action="{{ route('campaigns.all') }}" id="searchFilterForm" class="flex flex-col md:flex-row gap-3">
                 
                 <div class="flex-1 relative group">
@@ -57,7 +67,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50 flex items-center justify-center gap-2">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50 flex items-center justify-center gap-2">
                     <span>Cari</span>
                 </button>
 
@@ -75,7 +85,7 @@
     <section class="py-16 bg-white/40 backdrop-blur-sm min-h-screen">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 @forelse($campaigns as $campaign)
                     @php
                         // --- FIX LOGIKA MATEMATIKA ---
@@ -98,7 +108,7 @@
                     @endphp
 
                                             <div class="group bg-white rounded-2xl border border-slate-100 overflow-hidden hover:shadow-2xl hover:shadow-blue-900/5 transition-all duration-300 flex flex-col h-full card-3d-tilt" data-tilt data-tilt-max="15" data-tilt-scale="1.08">
-                        <div class="relative h-56 overflow-hidden">
+                        <div class="relative h-40 overflow-hidden d3-photo">
                             <div class="absolute top-4 left-4 z-10">
                                 <span class="bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-slate-100 flex items-center gap-1.5">
                                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
@@ -113,18 +123,25 @@
                             </a>
                         </div>
 
-                        <div class="p-6 flex-1 flex flex-col">
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
+                        <div class="p-5 flex-1 flex flex-col">
+                            <h3 class="text-base font-bold text-slate-900 mb-3 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
                                 <a href="{{ route('donations.details', ['slug' => $campaign->slug]) }}">
                                     {{ $campaign->title }}
                                 </a>
                             </h3>
-                            
-                            <p class="text-slate-500 text-sm mb-6 line-clamp-2 flex-1">
+
+                            {{-- Penanggung jawab / penggalang dana --}}
+                            <div class="flex items-center gap-2 mb-3 min-w-0">
+                                <span class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[10px] font-bold grid place-items-center shadow-sm flex-shrink-0">V</span>
+                                <span class="text-xs text-slate-500 truncate">Penggalang dana <span class="font-bold text-slate-800">Validator</span></span>
+                                <i class="fas fa-circle-check text-blue-500 text-xs flex-shrink-0" title="Penanggung jawab terverifikasi"></i>
+                            </div>
+
+                            <p class="text-slate-500 text-sm mb-4 line-clamp-2 flex-1">
                                 {{ \Illuminate\Support\Str::limit($campaign->description, 90) }}
                             </p>
 
-                            <div class="space-y-4 mt-auto">
+                            <div class="space-y-3 mt-auto">
                                 <div class="relative pt-1">
                                     <div class="flex mb-2 items-center justify-between">
                                         <div>
@@ -143,7 +160,7 @@
                                     </div>
                                 </div>
 
-                                <div class="flex items-center justify-between border-t border-slate-50 pt-4">
+                                <div class="flex items-center justify-between border-t border-slate-50 pt-3">
                                     <div class="flex flex-col">
                                         <span class="text-xs text-slate-400 font-medium">Dana Terkumpul</span>
                                         <span class="text-sm font-bold text-slate-800">Rp {{ number_format($campaign->current_amount, 0, ',', '.') }}</span>
@@ -163,7 +180,7 @@
                                 </div>
 
                                 <a href="{{ route('donations.details', ['slug' => $campaign->slug]) }}" 
-                                   class="block w-full text-center py-2.5 rounded-xl border-2 border-blue-600 text-blue-600 font-bold text-sm hover:bg-blue-600 hover:text-white transition-all duration-300">
+                                   class="btn-donasi-sekarang block w-full text-center py-2.5 text-sm rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold transition-all duration-300">
                                     Donasi Sekarang
                                 </a>
                             </div>
